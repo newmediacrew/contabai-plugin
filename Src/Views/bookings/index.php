@@ -102,7 +102,7 @@
 
                     <!-- Leave a review — only for a completed stay not yet reviewed -->
                     <template x-if="detail.status === 'checked_out' && !detail.has_review && !reviewSubmitted">
-                        <section class="rounded-2xl border border-neutral-200 bg-white p-5">
+                        <section id="review" class="rounded-2xl border border-neutral-200 bg-white p-5">
                             <h3 class="mb-3 text-sm font-semibold text-neutral-900"><?php echo esc_html__('Leave a review', 'contabai'); ?></h3>
                             <div class="flex items-center gap-1" x-on:mouseleave="reviewHover = 0">
                                 <template x-for="n in 5" x-bind:key="n">
@@ -129,7 +129,7 @@
 
                     <!-- Posted confirmation / already reviewed -->
                     <template x-if="detail.status === 'checked_out' && (detail.has_review || reviewSubmitted)">
-                        <section class="rounded-2xl border border-neutral-200 bg-white p-5">
+                        <section id="review" class="rounded-2xl border border-neutral-200 bg-white p-5">
                             <div class="flex items-center gap-2 text-sm text-neutral-700">
                                 <?php echo \Contabai\Heroicon::solid('check-circle', 'w-5 h-5 text-green-600'); ?>
                                 <span><?php echo esc_html__('Thanks — your review has been posted.', 'contabai'); ?></span>
@@ -176,6 +176,7 @@ document.addEventListener('alpine:init', function () {
             total: 0,
             perPage: 4,
             detail: null,
+            openId: parseInt(new URLSearchParams(window.location.search).get('booking'), 10) || 0,
             reviewRating: 0,
             reviewHover: 0,
             reviewBody: '',
@@ -199,7 +200,10 @@ document.addEventListener('alpine:init', function () {
                 self.loading = true;
                 self.loadFailed = false;
                 self.fetchList(1)
-                    .then(function () { self.loaded = true; self.loading = false; })
+                    .then(function () {
+                        self.loaded = true; self.loading = false;
+                        if (self.openId) { self.openDetail(self.openId); }
+                    })
                     .catch(function (e) { self.loading = false; self.loadFailed = true; contabaiToast(contabaiStatusText(e.status, '<?php echo esc_js(__('Could not load your bookings.', 'contabai')); ?>'), 'danger'); });
             },
             fetchList: function (page) {
@@ -243,10 +247,20 @@ document.addEventListener('alpine:init', function () {
                 self.reviewRating = 0; self.reviewHover = 0; self.reviewBody = ''; self.reviewError = ''; self.reviewSubmitted = false;
                 fetch(self.endpoints.detailBase + id, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
                     .then(function (r) { if (! r.ok) { let e = new Error('http'); e.status = r.status; throw e; } return r.json(); })
-                    .then(function (res) { self.detail = (res && res.data && res.data.booking) || null; self.loadingDetail = false; })
+                    .then(function (res) {
+                        self.detail = (res && res.data && res.data.booking) || null; self.loadingDetail = false;
+                        if (self.openId) {
+                            self.openId = 0;
+                            self.$nextTick(function () { let el = document.getElementById('review'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+                        }
+                    })
                     .catch(function (e) { self.loadingDetail = false; contabaiToast(contabaiStatusText(e.status, '<?php echo esc_js(__('Could not load the booking.', 'contabai')); ?>'), 'danger'); self.back(); });
             },
-            back: function () { this.view = 'list'; this.detail = null; },
+            back: function () {
+                this.view = 'list'; this.detail = null; this.openId = 0;
+                let url = new URL(window.location.href);
+                if (url.searchParams.has('booking')) { url.searchParams.delete('booking'); history.replaceState(null, '', url); }
+            },
             // POST the guest's one review of a completed stay. Form is gated on checked_out && !has_review,
             // so the 422/404 branches are defensive (Laravel enforces the same rules server-side).
             submitReview: function () {

@@ -1,3 +1,4 @@
+<?php $redirectTo = wp_validate_redirect(wp_unslash((string) ($_GET['redirect_to'] ?? '')), home_url('/')) ?: home_url('/'); ?>
 <div class="mx-auto w-full max-w-md" x-data="contabaiLoginForm()">
     <div class="rounded-2xl border border-neutral-200 bg-white p-8">
         <h1 class="mb-6 text-2xl font-bold text-neutral-900"><?php echo esc_html__('Login', 'contabai'); ?></h1>
@@ -48,7 +49,7 @@ document.addEventListener('alpine:init', function () {
                 .then(function (result) {
                     self.loading = false;
                     if (result.status === 200) {
-                        window.location.href = '<?php echo esc_url(home_url('/')); ?>';
+                        window.location.href = '<?php echo esc_js(esc_url_raw($redirectTo)); ?>';
                     } else if (result.status === 401) {
                         contabaiToast('<?php echo esc_js(__('Wrong username or password.', 'contabai')); ?>', 'danger');
                     } else if (result.status === 403) {

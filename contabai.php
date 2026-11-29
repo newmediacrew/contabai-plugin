@@ -779,7 +779,7 @@ add_action('template_redirect', function () {
     }
 
     if (! $loggedIn && is_page($accountPages)) {
-        wp_safe_redirect(home_url('/' . CONTABAI_LOGIN_PAGE_SLUG));
+        wp_safe_redirect(add_query_arg('redirect_to', rawurlencode(wp_unslash((string) ($_SERVER['REQUEST_URI'] ?? '/'))), home_url('/' . CONTABAI_LOGIN_PAGE_SLUG . '/')));
         exit;
     }
     if ($loggedIn && is_page($authPages)) {

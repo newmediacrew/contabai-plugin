@@ -28,6 +28,7 @@ class ListingRewriteController
     {
         $vars[] = 'contabai_listing_id';
         $vars[] = 'contabai_short_listing_id';
+        $vars[] = 'contabai_review_booking_id';
 
         return $vars;
     }
@@ -35,6 +36,7 @@ class ListingRewriteController
     public function add_rewrite_rule(): void
     {
         add_rewrite_rule('^contabai-listing-link/([0-9]+)/?$', 'index.php?contabai_short_listing_id=$matches[1]', 'top');
+        add_rewrite_rule('^contabai-review-link/([0-9]+)/?$', 'index.php?contabai_review_booking_id=$matches[1]', 'top');
 
         $listing_page = get_page_by_path(CONTABAI_LISTING_PAGE_SLUG);
         if ($listing_page) {
@@ -55,6 +57,12 @@ class ListingRewriteController
 
     public function handle_template_redirect(): void
     {
+        $reviewId = (int) get_query_var('contabai_review_booking_id');
+        if ($reviewId > 0) {
+            wp_safe_redirect(add_query_arg('booking', $reviewId, home_url('/' . CONTABAI_BOOKINGS_PAGE_SLUG . '/')), 302);
+            exit;
+        }
+
         $shortId = (int) get_query_var('contabai_short_listing_id');
         if ($shortId > 0) {
             [$data] = ListingController::get($shortId);
@@ -92,7 +100,7 @@ class ListingRewriteController
 
     public function disable_canonical_redirect($redirect_url, $requested_url): mixed
     {
-        if (get_query_var('contabai_short_listing_id')) {
+        if (get_query_var('contabai_short_listing_id') || get_query_var('contabai_review_booking_id')) {
             return false;
         }
 
