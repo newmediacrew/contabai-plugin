@@ -38,7 +38,7 @@ New versions appear in **Dashboard → Updates** like any other plugin. **Develo
 
 ## Languages
 
-English, Dutch, German, Spanish, French and Portuguese.
+English, Dutch, German, Spanish, French and Portuguese. Every page shows in the site's own Site Language (Settings → General), for visitors and logged-in guests alike; on a multisite each language site has its own.
 
 ## Theme
 

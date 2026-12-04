@@ -3,7 +3,7 @@
 Plugin Name: Contabai
 Plugin URI: https://www.contabai.network
 Description: Contabai — property listings platform frontend for WordPress.
-Version: 1.2.40
+Version: 1.2.41
 Requires at least: 7.1
 Requires PHP: 8.3
 Tested up to: 7.1
@@ -790,15 +790,6 @@ add_action('template_redirect', function () {
 
 add_action('wp_footer', function () {
     echo \Contabai\View::render('components.toast');
-});
-
-add_filter('locale', function ($locale) {
-    $guest = contabai_current_guest();
-    if (empty($guest['language'])) {
-        return $locale;
-    }
-    $langMap = ['nl' => 'nl_NL', 'en' => 'en_US', 'es' => 'es_ES', 'de' => 'de_DE', 'fr' => 'fr_FR', 'pt' => 'pt_PT'];
-    return $langMap[$guest['language']] ?? $locale;
 });
 
 add_action('init', function () {
