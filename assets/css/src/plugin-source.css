@@ -128,24 +128,36 @@
 .vc [data-vc-date-holiday]:not([data-vc-date-disabled]):not([data-vc-date-selected]) .vc-date__btn { color: #0f172a !important; }
 .vc [data-vc-date-today] .vc-date__btn { background-color: transparent !important; }
 .vc [data-vc-date-today]:not([data-vc-date-disabled]):not([data-vc-date-selected]) .vc-date__btn { color: #0f172a !important; }
-.contabai-availability [data-vc-date] { padding: 0 1px 1px 0; }
 .contabai-clear-date { position: absolute; bottom: calc(100% - 6px); left: 50%; z-index: 5; display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 2px; border: 0; border-radius: 9999px; background: var(--theme-color, #ff5400); color: #fff; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transform: translateX(-50%); }
 .contabai-clear-date-x { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 9999px; background: #fff; color: var(--theme-color, #ff5400); }
 .contabai-availability [data-vc-date-week-day="1"] .contabai-clear-date { left: 0; transform: none; }
 .contabai-availability [data-vc-date-week-day="0"] .contabai-clear-date { left: auto; right: 0; transform: none; }
-.contabai-availability .vc-date__btn { height: auto; aspect-ratio: 1 / 1; border-radius: 0 !important; }
+.contabai-availability { --contabai-prep: color-mix(in srgb, var(--theme-color, #ff5400) 20%, #fff); }
+.contabai-availability .vc-date__btn { height: auto; aspect-ratio: 1 / 1; border: 3px solid transparent; border-radius: .5rem !important; background-clip: padding-box; }
 .vc [data-vc-date][data-contabai-closed] .vc-date__btn { background-color: #f5f5f5 !important; color: #a3a3a3 !important; }
-.vc [data-vc-date][data-contabai-booked] .vc-date__btn { background-color: #fee2e2 !important; color: #b91c1c !important; }
-.vc [data-vc-date][data-contabai-arrival]:not([data-vc-date-selected]) .vc-date__btn { background-image: linear-gradient(to top right, transparent 50%, #fee2e2 50%); }
-.vc [data-vc-date][data-contabai-departure]:not([data-vc-date-selected]) .vc-date__btn { background-image: linear-gradient(to top left, transparent 50%, #fee2e2 50%); }
+.vc [data-contabai-am="taken"] { --am: #fca5a5; }
+.vc [data-contabai-am="prep"] { --am: var(--contabai-prep); }
+.vc [data-contabai-pm="taken"] { --pm: #fca5a5; }
+.vc [data-contabai-pm="prep"] { --pm: var(--contabai-prep); }
+.vc [data-vc-date][data-contabai-am]:not([data-vc-date-selected]) .vc-date__btn,
+.vc [data-vc-date][data-contabai-pm]:not([data-vc-date-selected]) .vc-date__btn { background-image: linear-gradient(to bottom right, var(--am, transparent) calc(50% - 1px), transparent calc(50% - 1px), transparent calc(50% + 1px), var(--pm, transparent) calc(50% + 1px)); }
+.vc [data-vc-date][data-contabai-am="taken"][data-contabai-pm="taken"] .vc-date__btn { background-color: #fca5a5 !important; background-image: none; }
+.vc [data-vc-date][data-contabai-am="prep"][data-contabai-pm="prep"] .vc-date__btn { background-color: var(--contabai-prep) !important; background-image: none; }
+.vc [data-vc-date][data-contabai-booked][data-contabai-am] .vc-date__btn { color: #7f1d1d !important; }
+.vc [data-vc-date][data-contabai-am="prep"][data-contabai-pm="prep"] .vc-date__btn { color: #0f172a !important; }
 .contabai-availability [data-contabai-can-pick]:not([data-vc-date-selected]) .vc-date__btn { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .contabai-availability [data-vc-date][data-contabai-no-pick]:not([data-vc-date-selected]) .vc-date__btn { color: #a3a3a3 !important; }
 .contabai-availability [data-vc-date][data-vc-date-hover]:not([data-vc-date-selected]) .vc-date__btn { background-color: var(--theme-color, #ff5400) !important; background-image: none !important; color: #fff !important; }
 .vc [data-vc-date-selected] .vc-date__btn { background-color: var(--theme-color, #ff5400) !important; color: #fff !important; }
+.contabai-cal-legend { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+@media (min-width: 441px) { .contabai-cal-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .contabai-cal-legend { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .contabai-cal-legend { display: flex; flex-wrap: wrap; column-gap: 1.5rem; } }
 .contabai-cal-key { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid #e5e5e5; background-color: #fff; color: #0f172a; font-size: 11px; line-height: 1; }
 .contabai-cal-key.is-pick { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .contabai-cal-key.is-no-pick { color: #a3a3a3; }
-.contabai-cal-key.is-booked { border-color: #fee2e2; background-color: #fee2e2; color: #b91c1c; }
+.contabai-cal-key.is-booked { border-color: #fca5a5; background-color: #fca5a5; color: #7f1d1d; }
+.contabai-cal-key.is-prep { border-color: var(--contabai-prep); background-color: var(--contabai-prep); color: #0f172a; }
 
 .contabai-listing-hero { min-height: clamp(460px, 74vh, 780px);
     -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 79px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V40C1200 75 960 70 720 40C480 10 240 15 0 45Z'/%3E%3C/svg%3E") bottom / 100% 80px no-repeat;

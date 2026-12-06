@@ -1397,6 +1397,9 @@ msgstr "Geen aankomst of vertrek"
 msgid "Occupied"
 msgstr "Bezet"
 
+msgid "Preparation day"
+msgstr "Voorbereidingsdag"
+
 msgid "You can check out on this day, but not arrive. Pick an earlier arrival date."
 msgstr "Op deze dag kun je vertrekken, maar niet aankomen. Kies een eerdere aankomstdatum."
 

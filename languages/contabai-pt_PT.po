@@ -1403,6 +1403,9 @@ msgstr "Sem chegada nem saída"
 msgid "Occupied"
 msgstr "Ocupado"
 
+msgid "Preparation day"
+msgstr "Dia de preparação"
+
 msgid "You can check out on this day, but not arrive. Pick an earlier arrival date."
 msgstr "Neste dia podes sair, mas não chegar. Escolhe uma data de chegada anterior."
 
