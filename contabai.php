@@ -3,10 +3,10 @@
 Plugin Name: Contabai
 Plugin URI: https://www.contabai.network
 Description: Contabai — property listings platform frontend for WordPress.
-Version: 1.2.43
+Version: 1.2.44
 Requires at least: 7.1
 Requires PHP: 8.3
-Tested up to: 7.1
+Tested up to: 7.2
 Author: Contabai
 Author URI: https://www.contabai.network
 License: GPLv2 or later
