@@ -16,6 +16,18 @@
 .contabai-accent-bg { background: var(--theme-color, #ff5400); }
 .contabai-chat-badge { background: var(--theme-color, #ff5400); display: none; }
 
+.contabai-consent { position: fixed; right: 0; bottom: 0; left: 0; z-index: 90; padding: 0 max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); }
+.contabai-consent-card { display: flex; flex-direction: column; gap: 1rem; max-width: 56rem; margin: 0 auto; padding: 1rem; }
+.contabai-consent-actions { display: flex; flex: none; gap: .5rem; }
+.contabai-consent-btn { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: .5rem; min-width: 8rem; padding: .625rem 1rem; border: 1px solid #d4d4d4; border-radius: 9999px; background: #fff; color: #171717; font-size: .875rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color .15s ease; }
+.contabai-consent-btn:hover { background: #f5f5f5; }
+.contabai-consent-btn:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
+@media (min-width: 640px) {
+    .contabai-consent { padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)); }
+    .contabai-consent-card { flex-direction: row; align-items: center; gap: 1.5rem; padding: 1.25rem 1.5rem; }
+    .contabai-consent-btn { flex: none; }
+}
+
 .contabai-listings-grid {
     display: grid;
     gap: 1.5rem;

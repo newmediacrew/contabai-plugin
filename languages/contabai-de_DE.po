@@ -1639,3 +1639,18 @@ msgstr "Das Google-Tag auf jeder Seite einfügen."
 
 msgid "Tag ID"
 msgstr "Tag-ID"
+
+msgid "Cookie consent"
+msgstr "Cookie-Einwilligung"
+
+msgid "We use cookies from Google Analytics to see how visitors find and use this site. They are only set if you accept."
+msgstr "Wir verwenden Cookies von Google Analytics, um zu sehen, wie Besucher diese Website finden und nutzen. Sie werden nur gesetzt, wenn du zustimmst."
+
+msgid "Privacy"
+msgstr "Datenschutz"
+
+msgid "Accept"
+msgstr "Akzeptieren"
+
+msgid "Decline"
+msgstr "Ablehnen"

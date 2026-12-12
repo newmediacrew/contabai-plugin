@@ -1633,3 +1633,18 @@ msgstr "Ajouter la balise Google à chaque page."
 
 msgid "Tag ID"
 msgstr "ID de balise"
+
+msgid "Cookie consent"
+msgstr "Consentement aux cookies"
+
+msgid "We use cookies from Google Analytics to see how visitors find and use this site. They are only set if you accept."
+msgstr "Nous utilisons des cookies de Google Analytics pour voir comment les visiteurs trouvent et utilisent ce site. Ils ne sont déposés que si tu acceptes."
+
+msgid "Privacy"
+msgstr "Confidentialité"
+
+msgid "Accept"
+msgstr "Accepter"
+
+msgid "Decline"
+msgstr "Refuser"

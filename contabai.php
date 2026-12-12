@@ -3,7 +3,7 @@
 Plugin Name: Contabai
 Plugin URI: https://www.contabai.network
 Description: Contabai — property listings platform frontend for WordPress.
-Version: 1.2.44
+Version: 1.2.45
 Requires at least: 7.1
 Requires PHP: 8.3
 Tested up to: 7.2
@@ -104,7 +104,7 @@ add_filter('script_loader_tag', function ($tag, $handle) {
 }, 10, 2);
 
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('contabai-plugin-css', plugin_dir_url(__FILE__) . 'assets/css/plugin.css', [], '93');
+    wp_enqueue_style('contabai-plugin-css', plugin_dir_url(__FILE__) . 'assets/css/plugin.css', [], '94');
     wp_enqueue_script('contabai-alpine-collapse', plugin_dir_url(__FILE__) . 'assets/js/alpine-collapse.min.js', [], '3', ['strategy' => 'defer']);
     wp_enqueue_script('contabai-alpinejs', plugin_dir_url(__FILE__) . 'assets/js/alpine.min.js', ['contabai-alpine-collapse'], '4', ['strategy' => 'defer']);
 });
@@ -513,17 +513,34 @@ function contabai_turnstile_enabled(): bool
         && trim((string) get_option('contabai_turnstile_secret_key', '')) !== '';
 }
 
-add_action('wp_head', function () {
+function contabai_google_tag_id(): string
+{
     $id = (string) get_option('contabai_google_tag_id', '');
-    if ((int) get_option('contabai_google_tag_enabled', 0) !== 1 || ! preg_match('/^GTM-[A-Z0-9]+$/', $id)) {
+
+    return (int) get_option('contabai_google_tag_enabled', 0) === 1 && preg_match('/^GTM-[A-Z0-9]+$/', $id) === 1 ? $id : '';
+}
+
+add_action('wp_head', function () {
+    $id = contabai_google_tag_id();
+    if ($id === '') {
         return;
     }
     ?>
-<script async src="https://www.googletagmanager.com/gtm.js?id=<?php echo esc_attr($id); ?>"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  window.contabaiLoadGoogleTag = function () {
+    if (window.contabaiGoogleTagLoaded) { return; }
+    window.contabaiGoogleTagLoaded = true;
+    gtag('js', new Date());
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = <?php echo wp_json_encode('https://www.googletagmanager.com/gtm.js?id=' . $id); ?>;
+    document.head.appendChild(tag);
+  };
+  if (document.cookie.split('; ').indexOf('contabai_consent=granted') !== -1) {
+    window.contabaiLoadGoogleTag();
+  }
 </script>
     <?php
 }, 1);
@@ -851,6 +868,9 @@ add_action('template_redirect', function () {
 
 add_action('wp_footer', function () {
     echo \Contabai\View::render('components.toast');
+    if (contabai_google_tag_id() !== '') {
+        echo \Contabai\View::render('components.consent-bar', ['privacyUrl' => get_privacy_policy_url()]);
+    }
 });
 
 add_action('init', function () {

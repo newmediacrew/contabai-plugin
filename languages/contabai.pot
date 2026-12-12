@@ -1455,3 +1455,18 @@ msgstr ""
 
 msgid "Tag ID"
 msgstr ""
+
+msgid "Cookie consent"
+msgstr ""
+
+msgid "We use cookies from Google Analytics to see how visitors find and use this site. They are only set if you accept."
+msgstr ""
+
+msgid "Privacy"
+msgstr ""
+
+msgid "Accept"
+msgstr ""
+
+msgid "Decline"
+msgstr ""

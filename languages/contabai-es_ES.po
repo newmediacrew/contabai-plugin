@@ -1636,3 +1636,18 @@ msgstr "Añadir la etiqueta de Google a cada página."
 
 msgid "Tag ID"
 msgstr "ID de etiqueta"
+
+msgid "Cookie consent"
+msgstr "Consentimiento de cookies"
+
+msgid "We use cookies from Google Analytics to see how visitors find and use this site. They are only set if you accept."
+msgstr "Usamos cookies de Google Analytics para ver cómo los visitantes encuentran y usan este sitio. Solo se instalan si aceptas."
+
+msgid "Privacy"
+msgstr "Privacidad"
+
+msgid "Accept"
+msgstr "Aceptar"
+
+msgid "Decline"
+msgstr "Rechazar"
