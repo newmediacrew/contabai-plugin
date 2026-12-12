@@ -1624,3 +1624,15 @@ msgid "for %d guest"
 msgid_plural "for %d guests"
 msgstr[0] "para %d huésped"
 msgstr[1] "para %d huéspedes"
+
+msgid "Google tag"
+msgstr "Etiqueta de Google"
+
+msgid "Google Analytics. Paste the ID that starts with GTM-, shown under \"Install manually\" in Google Analytics."
+msgstr "Google Analytics. Pega el ID que empieza por GTM-; lo encontrarás en \"Instalar manualmente\" en Google Analytics."
+
+msgid "Add the Google tag to every page."
+msgstr "Añadir la etiqueta de Google a cada página."
+
+msgid "Tag ID"
+msgstr "ID de etiqueta"

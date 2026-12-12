@@ -1613,3 +1613,15 @@ msgid "for %d guest"
 msgid_plural "for %d guests"
 msgstr[0] "voor %d gast"
 msgstr[1] "voor %d gasten"
+
+msgid "Google tag"
+msgstr "Google-tag"
+
+msgid "Google Analytics. Paste the ID that starts with GTM-, shown under \"Install manually\" in Google Analytics."
+msgstr "Google Analytics. Plak de ID die met GTM- begint; je vindt hem onder \"Handmatig installeren\" in Google Analytics."
+
+msgid "Add the Google tag to every page."
+msgstr "Voeg de Google-tag toe aan elke pagina."
+
+msgid "Tag ID"
+msgstr "Tag-ID"

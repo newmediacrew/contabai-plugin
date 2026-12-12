@@ -23,6 +23,7 @@ On activation the plugin creates its pages (listings, listing, login, register, 
 | Tab | What |
 |---|---|
 | Basic | Host ID, the page slugs, the map and Cloudflare Turnstile on guest registration |
+| SEO | Sitemap URL and the Google tag (Google Analytics) |
 | Updates | Installed version, latest release, Check now |
 | Advanced | API base URL, Verify SSL Certificate, Development mode, AI & SEO tools |
 

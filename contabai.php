@@ -3,7 +3,7 @@
 Plugin Name: Contabai
 Plugin URI: https://www.contabai.network
 Description: Contabai — property listings platform frontend for WordPress.
-Version: 1.2.42
+Version: 1.2.43
 Requires at least: 7.1
 Requires PHP: 8.3
 Tested up to: 7.1
@@ -205,6 +205,13 @@ add_action('admin_init', function () {
         $value = trim(sanitize_text_field((string) $value));
 
         return $value === '' ? (string) get_option('contabai_turnstile_secret_key', '') : $value;
+    }]);
+
+    register_setting('contabai_seo_group', 'contabai_google_tag_enabled', ['sanitize_callback' => 'intval']);
+    register_setting('contabai_seo_group', 'contabai_google_tag_id', ['sanitize_callback' => function ($value) {
+        $value = strtoupper(trim(sanitize_text_field((string) $value)));
+
+        return preg_match('/^GTM-[A-Z0-9]+$/', $value) ? $value : '';
     }]);
 
     add_settings_section(
@@ -465,6 +472,38 @@ add_action('admin_init', function () {
         'contabai_turnstile_section'
     );
 
+    add_settings_section(
+        'contabai_google_tag_section',
+        __('Google tag', 'contabai'),
+        function () {
+            echo '<p>' . esc_html__('Google Analytics. Paste the ID that starts with GTM-, shown under "Install manually" in Google Analytics.', 'contabai') . '</p>';
+        },
+        'contabai-settings-seo'
+    );
+
+    add_settings_field(
+        'contabai_google_tag_enabled',
+        __('Google tag', 'contabai'),
+        function () {
+            $checked = checked(1, (int) get_option('contabai_google_tag_enabled', 0), false);
+            echo '<input type="hidden" name="contabai_google_tag_enabled" value="0" />';
+            echo '<label><input type="checkbox" name="contabai_google_tag_enabled" value="1" ' . $checked . '> ' . esc_html__('Add the Google tag to every page.', 'contabai') . '</label>';
+        },
+        'contabai-settings-seo',
+        'contabai_google_tag_section'
+    );
+
+    add_settings_field(
+        'contabai_google_tag_id',
+        __('Tag ID', 'contabai'),
+        function () {
+            $value = (string) get_option('contabai_google_tag_id', '');
+            echo '<input type="text" class="regular-text code" name="contabai_google_tag_id" value="' . esc_attr($value) . '" placeholder="GTM-XXXXXXX" autocomplete="off" />';
+        },
+        'contabai-settings-seo',
+        'contabai_google_tag_section'
+    );
+
 });
 
 function contabai_turnstile_enabled(): bool
@@ -473,6 +512,21 @@ function contabai_turnstile_enabled(): bool
         && trim((string) get_option('contabai_turnstile_site_key', '')) !== ''
         && trim((string) get_option('contabai_turnstile_secret_key', '')) !== '';
 }
+
+add_action('wp_head', function () {
+    $id = (string) get_option('contabai_google_tag_id', '');
+    if ((int) get_option('contabai_google_tag_enabled', 0) !== 1 || ! preg_match('/^GTM-[A-Z0-9]+$/', $id)) {
+        return;
+    }
+    ?>
+<script async src="https://www.googletagmanager.com/gtm.js?id=<?php echo esc_attr($id); ?>"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+    <?php
+}, 1);
 
 function contabai_map_providers(): array
 {
@@ -523,6 +577,13 @@ function contabai_render_settings_page(): void
             <?php PluginUpdater::render_status(); ?>
         <?php elseif ($tab === 'seo') : ?>
             <?php SitemapController::render_tab(); ?>
+            <form method="post" action="options.php">
+                <?php
+                settings_fields('contabai_seo_group');
+                do_settings_sections('contabai-settings-seo');
+                submit_button();
+                ?>
+            </form>
         <?php else : ?>
         <form method="post" action="options.php">
             <?php

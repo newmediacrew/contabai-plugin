@@ -1621,3 +1621,15 @@ msgid "for %d guest"
 msgid_plural "for %d guests"
 msgstr[0] "pour %d voyageur"
 msgstr[1] "pour %d voyageurs"
+
+msgid "Google tag"
+msgstr "Balise Google"
+
+msgid "Google Analytics. Paste the ID that starts with GTM-, shown under \"Install manually\" in Google Analytics."
+msgstr "Google Analytics. Colle l'ID qui commence par GTM- ; tu le trouves sous \"Installer manuellement\" dans Google Analytics."
+
+msgid "Add the Google tag to every page."
+msgstr "Ajouter la balise Google à chaque page."
+
+msgid "Tag ID"
+msgstr "ID de balise"
