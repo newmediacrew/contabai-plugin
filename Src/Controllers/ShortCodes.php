@@ -31,9 +31,7 @@ class ShortCodes
 
     public function render_register_form(): string
     {
-        [$body] = Helper::api('GET', '/sanctum/translation');
-        $translation = $body['data']['translations'] ?? [];
-        $group = $translation[Helper::currentLang()] ?? $translation['en'] ?? [];
+        $group = Helper::translations();
 
         $turnstileSiteKey = '';
         if (contabai_turnstile_enabled()) {
@@ -65,9 +63,7 @@ class ShortCodes
     public function render_profile(): string
     {
 
-        [$body] = Helper::api('GET', '/sanctum/translation');
-        $translation = $body['data']['translations'] ?? [];
-        $group = $translation[Helper::currentLang()] ?? $translation['en'] ?? [];
+        $group = Helper::translations();
 
         return View::render('account.index', [
             'languages' => $group['languages'] ?? [],
@@ -78,9 +74,7 @@ class ShortCodes
     public function render_bookings(): string
     {
 
-        [$body] = Helper::api('GET', '/sanctum/translation');
-        $translation = $body['data']['translations'] ?? [];
-        $group = $translation[Helper::currentLang()] ?? $translation['en'] ?? [];
+        $group = Helper::translations();
 
         return View::render('bookings.index', [
             'labels' => $group,
@@ -147,9 +141,7 @@ class ShortCodes
             ? (string) ($rulesMap[$currentLang] ?? $rulesMap['en'] ?? '')
             : (string) ($rulesMap ?? '');
 
-        [$body] = Helper::api('GET', '/sanctum/translation');
-        $translation = $body['data']['translations'] ?? [];
-        $labels = $translation[$currentLang] ?? $translation['en'] ?? [];
+        $labels = Helper::translations();
 
         return View::render('booking.index', [
             'listingId' => $listingId,
@@ -185,7 +177,10 @@ class ShortCodes
 
         $locations = [];
         if (! $printed) {
-            [$body] = Helper::api('GET', '/sanctum/listings/locations');
+            [$body, $status] = Helper::api('GET', '/sanctum/listings/locations/' . Helper::currentLang());
+            if ($status === 404) {
+                [$body] = Helper::api('GET', '/sanctum/listings/locations/en');
+            }
             $locations = $body['data']['locations'] ?? [];
         }
 
@@ -271,13 +266,11 @@ class ShortCodes
             }
         }
 
-        [$body] = Helper::api('GET', '/sanctum/translation');
-        $translation = $body['data']['translations'] ?? [];
-        $currentLang = Helper::currentLang();
-        $propertyTypes = $translation[$currentLang]['property_types'] ?? $translation['en']['property_types'] ?? [];
-        $countries = $translation[$currentLang]['countries'] ?? $translation['en']['countries'] ?? [];
-        $amenitiesCatalogue = $translation[$currentLang]['amenities_catalogue'] ?? $translation['en']['amenities_catalogue'] ?? [];
-        $amenityCategories = $translation[$currentLang]['amenity_categories'] ?? $translation['en']['amenity_categories'] ?? [];
+        $translation = Helper::translations();
+        $propertyTypes = $translation['property_types'] ?? [];
+        $countries = $translation['countries'] ?? [];
+        $amenitiesCatalogue = $translation['amenities_catalogue'] ?? [];
+        $amenityCategories = $translation['amenity_categories'] ?? [];
 
         $mapEnabled = (int) get_option('contabai_map_enabled', 1) === 1 && $skeletonCount > 0;
         $mapProviders = contabai_map_providers();
@@ -318,9 +311,7 @@ class ShortCodes
         $regionKey = sanitize_text_field(wp_unslash((string) ($_GET['region'] ?? '')));
         $areaKey = sanitize_text_field(wp_unslash((string) ($_GET['area'] ?? '')));
 
-        [$body] = Helper::api('GET', '/sanctum/translation');
-        $translation = $body['data']['translations'] ?? [];
-        $countries = $translation[Helper::currentLang()]['countries'] ?? $translation['en']['countries'] ?? [];
+        $countries = Helper::translations()['countries'] ?? [];
         $countryData = $countries[$countryKey] ?? null;
         $regionData = $countryData['regions'][$regionKey] ?? null;
         if ($areaKey !== '' && isset($regionData['areas'][$areaKey])) {
@@ -368,12 +359,10 @@ class ShortCodes
 
         static $labels = null;
         if ($labels === null) {
-            [$body] = Helper::api('GET', '/sanctum/translation');
-            $translation = $body['data']['translations'] ?? [];
-            $currentLang = Helper::currentLang();
+            $translation = Helper::translations();
             $labels = [
-                'propertyTypes' => $translation[$currentLang]['property_types'] ?? $translation['en']['property_types'] ?? [],
-                'countries' => $translation[$currentLang]['countries'] ?? $translation['en']['countries'] ?? [],
+                'propertyTypes' => $translation['property_types'] ?? [],
+                'countries' => $translation['countries'] ?? [],
             ];
         }
         $propertyTypes = $labels['propertyTypes'];
@@ -425,10 +414,7 @@ class ShortCodes
 
         $this->enqueue_calendar();
 
-        [$body] = Helper::api('GET', '/sanctum/translation');
-        $translation = $body['data']['translations'] ?? [];
-        $currentLang = Helper::currentLang();
-        $labels = $translation[$currentLang] ?? $translation['en'] ?? [];
+        $labels = Helper::translations();
 
         return View::render('listing.show', [
             'listing' => $listing,

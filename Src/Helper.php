@@ -52,6 +52,23 @@ class Helper
         return substr(get_locale(), 0, 2);
     }
 
+    public static function translations(): array
+    {
+        static $catalogue = null;
+
+        if ($catalogue === null) {
+            $lang = self::currentLang();
+            [$body, $status] = self::api('GET', '/sanctum/translation/' . $lang);
+            if ($status === 404) {
+                $lang = 'en';
+                [$body] = self::api('GET', '/sanctum/translation/en');
+            }
+            $catalogue = $body['data']['translations'][$lang] ?? [];
+        }
+
+        return $catalogue;
+    }
+
     public static function visitorIp(): string
     {
         $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
