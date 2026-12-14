@@ -144,9 +144,6 @@ $durations = [
                 </template>
                 <p x-show="!matches().length" x-cloak class="px-2 py-6 text-center text-sm text-neutral-500"><?php echo esc_html__('No destinations found.', 'contabai'); ?></p>
             </div>
-            <div x-show="whereLabel" x-cloak class="mt-2 border-t border-neutral-200 pt-2">
-                <button type="button" x-on:click="clearWhere()" class="text-sm text-neutral-500 transition hover:text-neutral-900"><?php echo esc_html__('Any place', 'contabai'); ?></button>
-            </div>
         </div>
 
         <button type="button" x-on:click="toggle('when')"
