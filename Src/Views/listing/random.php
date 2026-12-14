@@ -31,7 +31,6 @@ document.addEventListener('alpine:init', function () {
             // Card rendering (photos carousel, labels, url, price) — shared with the listings grid.
             ...window.contabaiCardHelpers({
                 propertyTypes: <?php echo wp_json_encode($propertyTypes); ?>,
-                countries: <?php echo wp_json_encode($countries); ?>,
                 detailBase: '<?php echo esc_url($detailBase); ?>'
             }),
 

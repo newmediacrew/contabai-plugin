@@ -357,16 +357,7 @@ class ShortCodes
             }
         }
 
-        static $labels = null;
-        if ($labels === null) {
-            $translation = Helper::translations();
-            $labels = [
-                'propertyTypes' => $translation['property_types'] ?? [],
-                'countries' => $translation['countries'] ?? [],
-            ];
-        }
-        $propertyTypes = $labels['propertyTypes'];
-        $countries = $labels['countries'];
+        $propertyTypes = Helper::translations()['property_types'] ?? [];
 
         $initial = [];
         $scope = ListingController::hostScope();
@@ -383,7 +374,6 @@ class ShortCodes
             'initial' => $initial,
             'endpoint' => rest_url('contabai/v1/sanctum/listings/random') . '?' . http_build_query($query),
             'propertyTypes' => $propertyTypes,
-            'countries' => $countries,
             'detailBase' => home_url('/' . CONTABAI_LISTING_PAGE_SLUG . '/'),
             'printScript' => ! $printed,
         ]);

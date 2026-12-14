@@ -376,9 +376,9 @@ document.addEventListener('alpine:init', function () {
         return {
             ...window.contabaiCardHelpers({
                 propertyTypes: <?php echo wp_json_encode($propertyTypes); ?>,
-                countries: <?php echo wp_json_encode($countries); ?>,
                 detailBase: '<?php echo esc_url($detailBase); ?>'
             }),
+            countries: <?php echo wp_json_encode($countries); ?>,
 
             listings: [],
             initialListings: <?php echo wp_json_encode($initial['listings'], JSON_HEX_TAG); ?>,

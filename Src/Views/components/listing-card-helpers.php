@@ -5,7 +5,6 @@
 window.contabaiCardHelpers = window.contabaiCardHelpers || function (config) {
     return {
         propertyTypes: config.propertyTypes || {},
-        countries: config.countries || {},
         detailBase: config.detailBase || '',
 
         slides: function (listing) {
@@ -19,22 +18,13 @@ window.contabaiCardHelpers = window.contabaiCardHelpers || function (config) {
             return this.propertyTypes[listing.property_type] || listing.property_type;
         },
         countryName: function (listing) {
-            if (listing.country_name) return listing.country_name;
-            let countryData = this.countries[listing.country];
-            return (countryData && countryData.name) || listing.country;
+            return listing.country_name;
         },
         regionName: function (listing) {
-            if (listing.region_name) return listing.region_name;
-            let countryData = this.countries[listing.country];
-            let region = countryData && countryData.regions && countryData.regions[listing.region];
-            return (region && region.name) || listing.region;
+            return listing.region_name;
         },
         areaName: function (listing) {
-            if (listing.area_name) return listing.area_name;
-            let countryData = this.countries[listing.country];
-            let region = countryData && countryData.regions && countryData.regions[listing.region];
-            let areas = region && region.areas;
-            return (areas && areas[listing.area]) || listing.area || '';
+            return listing.area_name;
         },
         locationLabel: function (listing) {
             return [this.countryName(listing), this.regionName(listing), this.areaName(listing)]
