@@ -74,10 +74,13 @@ class ShortCodes
     public function render_bookings(): string
     {
 
-        $group = Helper::translations();
+        $translation = Helper::translations();
 
         return View::render('bookings.index', [
-            'labels' => $group,
+            'labels' => [
+                'booking_statuses' => $translation['booking_statuses'] ?? [],
+                'additional_cost_types' => $translation['additional_cost_types'] ?? [],
+            ],
         ]);
     }
 
@@ -272,6 +275,17 @@ class ShortCodes
         $amenitiesCatalogue = $translation['amenities_catalogue'] ?? [];
         $amenityCategories = $translation['amenity_categories'] ?? [];
 
+        $placeKeys = $lockedFilters;
+        foreach (['country', 'region', 'area'] as $key) {
+            $value = sanitize_text_field(wp_unslash((string) ($_GET[$key] ?? '')));
+            if ($value !== '' && ! isset($placeKeys[$key])) {
+                $placeKeys[$key] = $value;
+            }
+        }
+        $countryData = $countries[$placeKeys['country'] ?? ''] ?? null;
+        $regionData = $countryData['regions'][$placeKeys['region'] ?? ''] ?? null;
+        $placeName = (string) ($regionData['areas'][$placeKeys['area'] ?? ''] ?? $regionData['name'] ?? $countryData['name'] ?? '');
+
         $mapEnabled = (int) get_option('contabai_map_enabled', 1) === 1 && $skeletonCount > 0;
         $mapProviders = contabai_map_providers();
         $mapProvider = $mapProviders[(string) get_option('contabai_map_provider', 'osm')] ?? $mapProviders['osm'];
@@ -286,7 +300,7 @@ class ShortCodes
             'skeletonCount' => $skeletonCount,
             'initial' => $initial,
             'propertyTypes' => $propertyTypes,
-            'countries' => $countries,
+            'placeName' => $placeName,
             'amenitiesCatalogue' => $amenitiesCatalogue,
             'amenityCategories' => $amenityCategories,
             'popularAmenities' => ['wifi', 'air_conditioning', 'pool', 'pets_allowed', 'free_parking_on_premises', 'beach_access', 'waterfront', 'washer', 'hot_tub', 'bbq_grill'],

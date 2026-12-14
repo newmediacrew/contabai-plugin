@@ -378,7 +378,6 @@ document.addEventListener('alpine:init', function () {
                 propertyTypes: <?php echo wp_json_encode($propertyTypes); ?>,
                 detailBase: '<?php echo esc_url($detailBase); ?>'
             }),
-            countries: <?php echo wp_json_encode($countries); ?>,
 
             listings: [],
             initialListings: <?php echo wp_json_encode($initial['listings'], JSON_HEX_TAG); ?>,
@@ -450,10 +449,7 @@ document.addEventListener('alpine:init', function () {
             },
 
             placeName: function () {
-                let countryData = this.countries[this.baseFilters.country];
-                let region = countryData && countryData.regions && countryData.regions[this.baseFilters.region];
-                let area = region && region.areas && region.areas[this.baseFilters.area];
-                return area || (region && region.name) || (countryData && countryData.name) || '';
+                return <?php echo wp_json_encode($placeName); ?>;
             },
 
             fmtDate: function (iso) {
