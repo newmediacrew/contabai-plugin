@@ -38,7 +38,7 @@ $costLabel = function (array $cost) use ($costTypes): string {
 $unitLabel = function (array $cost) use ($costUnits): string {
     $unit = (string) ($cost['billing_unit'] ?? '');
 
-    return (string) ($costUnits[$unit] ?? $unit);
+    return (string) ($costUnits[$unit === 'percent_per_stay' ? 'per_stay' : $unit] ?? $unit);
 };
 
 $rateLabel = function (array $cost) use ($listing): string {
