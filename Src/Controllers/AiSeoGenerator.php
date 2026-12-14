@@ -186,8 +186,8 @@ class AiSeoGenerator
         [$countryCode, $regionCode] = array_pad(explode('/', (string) $key), 2, '');
         $isRegion = $regionCode !== '';
 
-        [$locBody] = Helper::api('GET', '/sanctum/listings/locations');
-        $tree        = $locBody['data']['locations'] ?? [];
+        [$translationBody] = Helper::api('GET', '/sanctum/translation/en');
+        $tree        = $translationBody['data']['translations']['en']['countries'] ?? [];
         $country     = $tree[$countryCode] ?? [];
         $countryName = $country['name'] ?? $countryCode;
         $regionName  = $isRegion ? ($country['regions'][$regionCode]['name'] ?? $regionCode) : '';

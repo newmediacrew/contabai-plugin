@@ -53,13 +53,13 @@ class LocationPagesController
 
     private function fetch_locations(): array
     {
-        [$body, $status] = Helper::api('GET', '/sanctum/listings/locations');
+        [$body, $status] = Helper::api('GET', '/sanctum/translation/en');
 
         if ($status !== 200) {
             return [];
         }
 
-        return $body['data']['locations'] ?? [];
+        return $body['data']['translations']['en']['countries'] ?? [];
     }
 
     private function valid_nodes(array $locations): array
