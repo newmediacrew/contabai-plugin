@@ -1646,3 +1646,17 @@ msgstr "Aceitar"
 
 msgid "Decline"
 msgstr "Recusar"
+
+msgid "Read more"
+msgstr "Ler mais"
+
+msgid "Read less"
+msgstr "Ler menos"
+
+#, php-format
+msgid "Show all %d amenities"
+msgstr "Ver as %d comodidades"
+
+#, php-format
+msgid "Show all %d reviews"
+msgstr "Ver as %d avaliações"

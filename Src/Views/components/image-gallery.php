@@ -5,66 +5,21 @@ if (empty($photos)) {
 }
 $count  = count($photos);
 $mosaic = $count >= 5;
-
-$typeBadge = '';
-if (! empty($typeLabel)) {
-    ob_start();
-    $badge_variant = 'bg-white/90 text-neutral-800  backdrop-blur';
-    $badge_extra   = ! empty($galleryHero) ? 'pointer-events-none capitalize' : 'pointer-events-none absolute left-3 top-3 z-10 capitalize';
-    $badge_body    = esc_html($typeLabel);
-    include \Contabai\View::path('components.badge');
-    $typeBadge = ob_get_clean();
-}
 ?>
-<div class="<?php echo ! empty($galleryHero) ? '' : 'mb-6'; ?>"
+<div class="mb-6"
      x-data='{
         images: <?php echo esc_attr(wp_json_encode($photos)); ?>,
         lbOpen: false, lbIndex: 0,
         lbShow(i) { this.lbIndex = i; this.lbOpen = true; },
-        heroIndex: 0,
-        heroReady: false,
         lbNext() { this.lbIndex = (this.lbIndex + 1) % this.images.length; },
         lbPrev() { this.lbIndex = (this.lbIndex - 1 + this.images.length) % this.images.length; }
      }'>
-
-    <?php if (! empty($galleryHero)): ?>
-        <section class="contabai-listing-hero relative isolate flex items-end overflow-hidden text-white"
-                 x-init="let start = () => { if (images.length > 1 && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) { heroReady = true; setInterval(() => { if (! lbOpen) { heroIndex = (heroIndex + 1) % images.length; } }, 6000); } }; document.readyState === 'complete' ? start() : window.addEventListener('load', start, { once: true });">
-            <?php foreach ($photos as $i => $p):
-                $heroSrc    = esc_url($p['hero_large'] ?? $p['hero'] ?? $p['medium'] ?? '');
-                $heroSrcset = (! empty($p['hero']) && ! empty($p['hero_large'])) ? (! empty($p['medium']) ? esc_url($p['medium']) . ' 1280w, ' : '') . esc_url($p['hero']) . ' 1920w, ' . esc_url($p['hero_large']) . ' 2560w' : '';
-            ?>
-                <?php if ($i === 0): ?>
-                <img src="<?php echo $heroSrc; ?>"<?php if ($heroSrcset): ?> srcset="<?php echo $heroSrcset; ?>"<?php endif; ?> fetchpriority="high"
-                <?php else: ?>
-                <img data-src="<?php echo $heroSrc; ?>"<?php if ($heroSrcset): ?> data-srcset="<?php echo $heroSrcset; ?>"<?php endif; ?>
-                     x-bind:srcset="heroReady ? ($el.dataset.srcset || null) : null" x-bind:src="heroReady ? $el.dataset.src : null"
-                <?php endif; ?>
-                     <?php if ($heroSrcset): ?>sizes="100vw"<?php endif; ?> alt="<?php echo esc_attr($p['alt'] ?? ''); ?>"
-                     x-bind:class="heroIndex === <?php echo (int) $i; ?> ? 'opacity-100' : 'opacity-0'"
-                     class="contabai-listing-hero-img absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-1000<?php echo $i === 0 ? '' : ' opacity-0'; ?>">
-            <?php endforeach; ?>
-            <div class="contabai-listing-hero-shade absolute inset-0 -z-10"></div>
-            <div class="mx-auto w-full max-w-7xl px-4 pb-24 pt-32">
-                <?php echo $heroContent; ?>
-                <div class="mt-5 flex flex-wrap items-center gap-3">
-                    <?php if ($count > 1): ?>
-                        <button type="button" x-on:click="lbShow(heroIndex)" class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-100">
-                            <?php echo \Contabai\Heroicon::solid('squares-2x2', 'w-4 h-4'); ?>
-                            <?php echo esc_html(sprintf(_n('%d photo', '%d photos', $count, 'contabai'), $count)); ?>
-                        </button>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </section>
-    <?php else: ?>
 
     <!-- Desktop: photo mosaic -->
     <div class="relative hidden md:block">
         <?php if ($mosaic): ?>
             <div class="grid aspect-[5/2] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-2xl">
                 <button type="button" x-on:click="lbShow(0)" class="relative col-span-2 row-span-2 overflow-hidden bg-neutral-100">
-                    <?php echo $typeBadge; ?>
                     <img src="<?php echo esc_url($photos[0]['hero'] ?? $photos[0]['medium'] ?? ''); ?>"
                          alt="<?php echo esc_attr($photos[0]['alt'] ?? ''); ?>"
                          class="h-full w-full cursor-zoom-in object-cover transition hover:brightness-95">
@@ -79,7 +34,6 @@ if (! empty($typeLabel)) {
             </div>
         <?php else: ?>
             <button type="button" x-on:click="lbShow(0)" class="relative block aspect-[5/2] w-full overflow-hidden rounded-2xl bg-neutral-100">
-                <?php echo $typeBadge; ?>
                 <img src="<?php echo esc_url($photos[0]['hero'] ?? $photos[0]['medium'] ?? ''); ?>"
                      alt="<?php echo esc_attr($photos[0]['alt'] ?? ''); ?>"
                      class="h-full w-full cursor-zoom-in object-cover transition hover:brightness-95">
@@ -88,7 +42,7 @@ if (! empty($typeLabel)) {
 
         <?php if ($count > 1): ?>
             <button type="button" x-on:click="lbShow(0)"
-                    class="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50">
+                    class="contabai-accent-bg absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90">
                 <?php echo \Contabai\Heroicon::solid('squares-2x2', 'w-4 h-4'); ?>
                 <?php echo esc_html__('Show all photos', 'contabai'); ?>
             </button>
@@ -102,14 +56,12 @@ if (! empty($typeLabel)) {
                  alt="<?php echo esc_attr($photos[0]['alt'] ?? ''); ?>"
                  class="h-full w-full object-cover">
         </button>
-        <?php echo $typeBadge; ?>
         <?php if ($count > 1): ?>
             <div class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
                 <?php echo esc_html(sprintf(_n('%d photo', '%d photos', $count, 'contabai'), $count)); ?>
             </div>
         <?php endif; ?>
     </div>
-    <?php endif; ?>
 
     <!-- lightbox (teleported to body) -->
     <template x-teleport="body">

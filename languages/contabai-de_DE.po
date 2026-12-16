@@ -1654,3 +1654,17 @@ msgstr "Akzeptieren"
 
 msgid "Decline"
 msgstr "Ablehnen"
+
+msgid "Read more"
+msgstr "Mehr lesen"
+
+msgid "Read less"
+msgstr "Weniger anzeigen"
+
+#, php-format
+msgid "Show all %d amenities"
+msgstr "Alle %d Ausstattungsmerkmale anzeigen"
+
+#, php-format
+msgid "Show all %d reviews"
+msgstr "Alle %d Bewertungen anzeigen"

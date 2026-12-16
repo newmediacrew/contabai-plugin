@@ -1640,3 +1640,17 @@ msgstr "Accepteren"
 
 msgid "Decline"
 msgstr "Weigeren"
+
+msgid "Read more"
+msgstr "Lees meer"
+
+msgid "Read less"
+msgstr "Lees minder"
+
+#, php-format
+msgid "Show all %d amenities"
+msgstr "Toon alle %d voorzieningen"
+
+#, php-format
+msgid "Show all %d reviews"
+msgstr "Toon alle %d beoordelingen"

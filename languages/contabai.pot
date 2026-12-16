@@ -1470,3 +1470,17 @@ msgstr ""
 
 msgid "Decline"
 msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "Read less"
+msgstr ""
+
+#, php-format
+msgid "Show all %d amenities"
+msgstr ""
+
+#, php-format
+msgid "Show all %d reviews"
+msgstr ""

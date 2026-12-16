@@ -22,6 +22,15 @@ $hostAvatar = is_array($host['avatar'] ?? null)
     ? ($host['avatar']['256x256'] ?? $host['avatar']['original'] ?? '')
     : ($host['avatar'] ?? '');
 
+$badgeIcons = ['trusted' => 'check-badge', 'founder' => 'rocket-launch'];
+$hostBadges = [];
+foreach ((array) ($host['badges'] ?? []) as $badgeKey) {
+    $badgeLabel = $labels['badge'][$badgeKey] ?? '';
+    if (is_string($badgeLabel) && $badgeLabel !== '') {
+        $hostBadges[$badgeKey] = $badgeLabel;
+    }
+}
+
 $reviews       = $listing['reviews'] ?? ['average' => null, 'count' => 0, 'recent' => []];
 $reviewAverage = $reviews['average'] ?? null;
 $reviewCount   = (int) ($reviews['count'] ?? 0);
@@ -63,180 +72,88 @@ if (! empty($listing['country'])) {
 }
 $crumbs[] = ['label' => $listing['title'] ?? '', 'url' => null];
 ?>
-<?php
-$onPhoto = ! empty($photos);
-$tone = $onPhoto
-    ? ['muted' => 'text-white/80', 'strong' => 'text-white', 'body' => 'text-white/90', 'icon' => 'text-white/70']
-    : ['muted' => 'text-neutral-500', 'strong' => 'text-neutral-900', 'body' => 'text-neutral-700', 'icon' => 'text-neutral-400'];
-ob_start();
-?>
+<div class="mx-auto max-w-7xl px-4 py-8">
     <?php echo \Contabai\View::render('components.breadcrumb', ['crumbs' => $crumbs]); ?>
 
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div class="min-w-0">
             <?php if ($typeLabel !== ''): ?>
-                <p class="mb-2 text-sm font-semibold uppercase tracking-[0.16em] <?php echo $onPhoto ? 'contabai-listing-eyebrow' : 'contabai-listing-eyebrow-light'; ?>"><?php echo esc_html($typeLabel); ?></p>
+                <p class="mb-2 text-sm font-semibold uppercase tracking-[0.16em] contabai-listing-eyebrow-light"><?php echo esc_html($typeLabel); ?></p>
             <?php endif; ?>
-            <h1 class="<?php echo $onPhoto ? 'contabai-listing-hero-title text-3xl font-semibold text-white sm:text-5xl' : 'text-2xl font-bold text-neutral-900'; ?>"><?php echo esc_html($listing['title'] ?? ''); ?></h1>
-            <div class="mt-1 flex items-start gap-1 text-sm <?php echo $tone['muted']; ?>">
-                <?php echo \Contabai\Heroicon::outline('map-pin', 'w-4 h-4 shrink-0 mt-0.5'); ?>
-                <span><?php echo esc_html(trim(implode(', ', array_filter([
-                    $listing['address'] ?? '',
-                    $listing['postcode'] ?? '',
-                    $listing['region_name'] ?? $listing['region'] ?? '',
-                    $listing['country_name'] ?? $listing['country'] ?? '',
-                ])))); ?></span>
+            <h1 class="contabai-listing-title text-3xl font-semibold text-neutral-900 sm:text-4xl"><?php echo esc_html($listing['title'] ?? ''); ?></h1>
+            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-600">
+                <span class="inline-flex items-start gap-1">
+                    <?php echo \Contabai\Heroicon::outline('map-pin', 'w-4 h-4 shrink-0 mt-0.5'); ?>
+                    <span><?php echo esc_html(trim(implode(', ', array_filter([
+                        $listing['address'] ?? '',
+                        $listing['postcode'] ?? '',
+                        $listing['region_name'] ?? $listing['region'] ?? '',
+                        $listing['country_name'] ?? $listing['country'] ?? '',
+                    ])))); ?></span>
+                </span>
+                <?php if ($reviewCount > 0): ?>
+                    <a href="#reviews" class="inline-flex items-center gap-2 text-neutral-600 no-underline hover:underline">
+                        <?php $sr_rating = $reviewAverage; $sr_size = 'w-4 h-4'; include \Contabai\View::path('components.star-rating'); ?>
+                        <span><span class="font-semibold text-neutral-900"><?php echo esc_html(number_format((float) $reviewAverage, 1)); ?></span>
+                            · <?php echo esc_html(sprintf(_n('%d review', '%d reviews', $reviewCount, 'contabai'), $reviewCount)); ?></span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
         <div class="text-right lg:hidden">
-            <span class="text-sm <?php echo $tone['muted']; ?>"><?php echo esc_html__('from', 'contabai'); ?></span>
-            <span class="text-2xl font-bold <?php echo $tone['strong']; ?>"><?php echo esc_html($priceLabel()); ?></span>
-            <span class="text-sm <?php echo $tone['muted']; ?>">/ <?php echo esc_html__('night', 'contabai'); ?></span>
+            <span class="text-sm text-neutral-500"><?php echo esc_html__('from', 'contabai'); ?></span>
+            <span class="text-2xl font-bold text-neutral-900"><?php echo esc_html($priceLabel()); ?></span>
+            <span class="text-sm text-neutral-500">/ <?php echo esc_html__('night', 'contabai'); ?></span>
         </div>
     </div>
 
-    <div class="mt-2 flex flex-wrap gap-4">
-        <?php foreach ($facts as $fact): ?>
-            <div class="flex items-center gap-2 text-sm <?php echo $tone['body']; ?>">
-                <?php echo \Contabai\Heroicon::outline($fact[0], 'w-4 h-4 ' . $tone['icon']); ?>
-                <span><span class="font-semibold"><?php echo esc_html((string) $fact[1]); ?></span> <?php echo esc_html($fact[2]); ?></span>
-            </div>
-        <?php endforeach; ?>
-    </div>
-
-    <?php if ($reviewCount > 0): ?>
-        <a href="#reviews" x-data x-on:click.prevent="$dispatch('open-reviews')" class="mt-2 inline-flex items-center gap-2 text-sm <?php echo $tone['body']; ?> no-underline hover:underline">
-            <?php $sr_rating = $reviewAverage; $sr_size = 'w-4 h-4'; include \Contabai\View::path('components.star-rating'); ?>
-            <span><span class="font-semibold"><?php echo esc_html(number_format((float) $reviewAverage, 1)); ?></span>
-                · <?php echo esc_html(sprintf(_n('%d review', '%d reviews', $reviewCount, 'contabai'), $reviewCount)); ?></span>
-        </a>
+    <?php if (! empty($photos)): ?>
+        <div class="mt-6">
+            <?php include \Contabai\View::path('components.image-gallery'); ?>
+        </div>
     <?php endif; ?>
-<?php $heroContent = (string) ob_get_clean(); ?>
-<?php if ($onPhoto): ?>
-    <?php $galleryHero = true; include \Contabai\View::path('components.image-gallery'); ?>
-<?php endif; ?>
-<div class="mx-auto max-w-7xl px-4 py-8">
-    <?php if (! $onPhoto) { echo $heroContent; } ?>
 
-    <div x-data="contabaiAvailability()" class="lg:mt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
+    <div x-data="contabaiAvailability()" class="<?php echo empty($photos) ? 'mt-8' : 'mt-2'; ?> lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
     <div class="min-w-0">
 
+    <?php if ($facts !== []): ?>
+        <div class="flex flex-wrap gap-x-6 gap-y-3 pb-8 text-base text-neutral-800">
+            <?php foreach ($facts as $fact): ?>
+                <div class="flex items-center gap-2">
+                    <?php echo \Contabai\Heroicon::outline($fact[0], 'w-5 h-5 shrink-0 text-neutral-400'); ?>
+                    <span><span class="font-semibold"><?php echo esc_html((string) $fact[1]); ?></span> <?php echo esc_html($fact[2]); ?></span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
     <?php if (! empty($host)): ?>
-        <section id="contabai-host" class="<?php echo $onPhoto ? '' : 'mt-8 '; ?>scroll-mt-28 rounded-2xl border border-neutral-200 bg-white p-5">
-            <div class="flex items-center gap-5">
+        <section class="border-t border-neutral-200 py-8">
+            <div class="flex items-center gap-4">
                 <?php if (! empty($hostAvatar)): ?>
-                    <img src="<?php echo esc_url($hostAvatar); ?>" alt="<?php echo esc_attr($hostName); ?>" class="h-20 w-20 rounded-full object-cover ring-2 ring-neutral-100">
+                    <img src="<?php echo esc_url($hostAvatar); ?>" alt="<?php echo esc_attr($hostName); ?>" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-neutral-100">
                 <?php endif; ?>
-                <div>
-                    <div class="text-xs uppercase tracking-wide text-neutral-400"><?php echo esc_html__('Host', 'contabai'); ?></div>
-                    <div class="font-semibold text-neutral-900"><?php echo esc_html($hostName); ?></div>
+                <div class="min-w-0">
+                    <div class="text-sm text-neutral-500"><?php echo esc_html__('Host', 'contabai'); ?></div>
+                    <div class="text-lg font-semibold text-neutral-900"><?php echo esc_html($hostName); ?></div>
                     <?php if (! empty($host['host_since'])): ?>
                         <div class="text-sm text-neutral-500"><?php echo esc_html(sprintf(__('Host since %s', 'contabai'), $host['host_since'])); ?></div>
                     <?php endif; ?>
-                    <?php if (! empty($host['website'])): ?>
-                        <a href="<?php echo esc_url($host['website']); ?>" target="_blank" rel="noopener"
-                           class="inline-block text-sm font-medium text-neutral-600 no-underline hover:underline">
-                            <?php echo esc_html(preg_replace('#^https?://#', '', (string) $host['website'])); ?>
-                        </a>
-                    <?php endif; ?>
                 </div>
             </div>
-            <?php if ($hostBio !== ''): ?>
-                <div class="mt-4 border-t border-neutral-200 pt-4" x-data="{ open: true }">
-                    <button type="button" x-on:click="open = ! open" class="flex w-full items-center justify-between text-left">
-                        <span class="text-sm font-semibold text-neutral-900"><?php echo esc_html__('About host', 'contabai'); ?></span>
-                        <span class="text-neutral-400 transition" x-bind:class="open ? 'rotate-180' : ''"><?php echo \Contabai\Heroicon::outline('chevron-down', 'w-4 h-4'); ?></span>
-                    </button>
-                    <div x-show="open" x-collapse x-cloak>
-                        <div class="prose prose-sm mt-3 max-w-none text-neutral-700"><?php echo wp_kses_post($hostBio); ?></div>
-                    </div>
-                </div>
-            <?php endif; ?>
-
-            <?php
-
-            $hostId      = (int) ($host['host_id'] ?? 0);
-            $msgLoggedIn = ! empty($_COOKIE['contabai_sanctum_session_token']);
-            $msgLoginUrl = home_url('/' . CONTABAI_LOGIN_PAGE_SLUG);
-            $msgChatUrl  = home_url('/' . CONTABAI_CHAT_PAGE_SLUG);
-            $msgEndpoint = rest_url('contabai/v1/sanctum/guest/message/');
-            ?>
-            <?php if ($hostId): ?>
-                <div class="mt-4 border-t border-neutral-200 pt-4">
-                    <div class="mb-2 text-sm font-semibold text-neutral-900"><?php echo esc_html__('Chat with the host', 'contabai'); ?></div>
-                    <?php if (! $msgLoggedIn): ?>
-                        <a href="<?php echo esc_url($msgLoginUrl); ?>" class="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 no-underline transition hover:bg-neutral-50">
-                            <?php echo \Contabai\Heroicon::outline('arrow-right-on-rectangle', 'w-4 h-4'); ?>
-                            <?php echo esc_html__('Log in to chat', 'contabai'); ?>
-                        </a>
-                    <?php else: ?>
-                        <div x-data="contabaiHostMessage()">
-                            <div x-show="! sent">
-                                <textarea x-model="body" rows="3" maxlength="2000"
-                                          placeholder="<?php esc_attr_e('Write a message to the host…', 'contabai'); ?>"
-                                          class="w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none"></textarea>
-                                <div class="mt-2 flex items-center gap-3">
-                                    <button type="button" x-on:click="send()" x-bind:disabled="sending || ! body.trim()"
-                                            class="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50">
-                                        <?php echo \Contabai\Heroicon::outline('paper-airplane', 'w-4 h-4'); ?>
-                                        <span x-text="sending ? labels.sending : labels.send"></span>
-                                    </button>
-                                </div>
-                                <p class="mt-2 text-xs text-neutral-400"><?php echo esc_html__('Mention the property so the host knows which listing you mean.', 'contabai'); ?></p>
-                            </div>
-                            <div x-show="sent" x-cloak class="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-700">
-                                <?php echo esc_html__('Message sent.', 'contabai'); ?>
-                                <a href="<?php echo esc_url($msgChatUrl); ?>" class="font-medium text-neutral-900 underline"><?php echo esc_html__('Go to your chats', 'contabai'); ?></a>
-                            </div>
-                        </div>
-                        <script>
-                        document.addEventListener('alpine:init', function () {
-                            Alpine.data('contabaiHostMessage', function () {
-                                return {
-                                    hostId: <?php echo $hostId; ?>,
-                                    endpoint: '<?php echo esc_js($msgEndpoint); ?>',
-                                    labels: {
-                                        send: '<?php echo esc_js(__('Send message', 'contabai')); ?>',
-                                        sending: '<?php echo esc_js(__('Sending…', 'contabai')); ?>',
-                                        sent: '<?php echo esc_js(__('Message sent.', 'contabai')); ?>',
-                                        error: '<?php echo esc_js(__('Could not send your message.', 'contabai')); ?>',
-                                        hostUnavailable: '<?php echo esc_js(__('This host is not available for chat right now.', 'contabai')); ?>'
-                                    },
-                                    body: '',
-                                    sending: false,
-                                    sent: false,
-                                    send: function () {
-                                        const self = this;
-                                        const text = (self.body || '').trim();
-                                        if (! text || self.sending) return;
-                                        self.sending = true;
-                                        fetch(self.endpoint + self.hostId, {
-                                            method: 'POST',
-                                            credentials: 'same-origin',
-                                            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ body: text })
-                                        })
-                                            .then(function (r) { return r.json().then(function (res) { return { ok: r.ok, status: r.status, res: res }; }); })
-                                            .then(function (out) {
-                                                self.sending = false;
-                                                if (! out.ok) {
-                                                    if (out.status === 422) {
-                                                        contabaiToast((out.res && out.res.errors) ? contabaiFieldText.body : self.labels.hostUnavailable, 'danger');
-                                                    } else {
-                                                        contabaiToast(contabaiStatusText(out.status, self.labels.error), 'danger');
-                                                    }
-                                                    return;
-                                                }
-                                                self.sent = true;
-                                                contabaiToast(self.labels.sent, 'success');
-                                            })
-                                            .catch(function () { self.sending = false; contabaiToast(self.labels.error, 'danger'); });
-                                    }
-                                };
-                            });
-                        });
-                        </script>
+            <?php if ($hostBadges !== []): ?>
+                <div class="mt-5">
+                    <?php if (! empty($labels['badges'])): ?>
+                        <h3 class="mb-2 text-sm font-semibold text-neutral-900"><?php echo esc_html($labels['badges']); ?></h3>
                     <?php endif; ?>
+                    <div class="flex flex-wrap gap-2">
+                        <?php foreach ($hostBadges as $badgeKey => $badgeLabel): ?>
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[var(--theme-color,#ff5400)] py-1 pl-2 pr-3 text-sm font-semibold text-white">
+                                <?php if (isset($badgeIcons[$badgeKey])): ?><?php echo \Contabai\Heroicon::solid($badgeIcons[$badgeKey], 'w-4 h-4 shrink-0'); ?><?php endif; ?>
+                                <?php echo esc_html($badgeLabel); ?>
+                            </span>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             <?php endif; ?>
         </section>
@@ -248,8 +165,6 @@ ob_start();
     $description = is_array($descMap)
         ? (string) ($descMap[\Contabai\Helper::currentLang()] ?? $descMap['en'] ?? '')
         : (string) ($descMap ?? '');
-    ?>
-    <?php
 
     $rulesMap = $listing['house_rules'] ?? null;
     $houseRules = is_array($rulesMap)
@@ -260,149 +175,67 @@ ob_start();
     $cancellationPolicy = is_array($cancelMap)
         ? (string) ($cancelMap[\Contabai\Helper::currentLang()] ?? $cancelMap['en'] ?? '')
         : (string) ($cancelMap ?? '');
-    ?>
-        <!-- Description, Amenities and Reviews always open; House rules, Cancellation, Video: ONE panel open at a time. -->
-        <div class="mt-3 space-y-3" x-data="{ open: '', toggle(k) { this.open = this.open === k ? '' : k } }"
-             x-on:open-reviews.window="document.getElementById('reviews').scrollIntoView({ behavior: 'smooth', block: 'start' })">
-            <?php if ($description !== ''): ?>
-                <section class="rounded-2xl border border-neutral-200 bg-white">
-                    <h2 class="px-5 py-4 text-base font-semibold text-neutral-900"><?php echo esc_html__('Description', 'contabai'); ?></h2>
-                    <div class="border-t border-neutral-200 px-5 py-5">
-                        <div class="prose prose-sm max-w-none text-neutral-700"><?php echo wp_kses_post($description); ?></div>
-                    </div>
-                </section>
-            <?php endif; ?>
-            <?php if (! empty($listing['amenities'])): ?>
-                <?php
-                $amenityGroups = [];
-                foreach (($labels['amenities_catalogue'] ?? []) as $groupKey => $items) {
-                    $inGroup = is_array($items) ? array_values(array_intersect(array_keys($items), $listing['amenities'])) : [];
-                    if ($inGroup !== []) {
-                        $amenityGroups[] = [(string) ($labels['amenity_categories'][$groupKey] ?? ucfirst(str_replace('_', ' ', (string) $groupKey))), $inGroup];
-                    }
-                }
-                $amenityOther = array_values(array_diff($listing['amenities'], array_keys($amenityLabels)));
-                if ($amenityOther !== []) {
-                    $amenityGroups[] = [__('Other', 'contabai'), $amenityOther];
-                }
-                ?>
-                <section class="rounded-2xl border border-neutral-200 bg-white">
-                    <h2 class="px-5 py-4 text-base font-semibold text-neutral-900"><?php echo esc_html__('Amenities', 'contabai'); ?></h2>
-                    <div class="border-t border-neutral-200 px-5 py-5">
-                        <div class="gap-8 sm:columns-2 xl:columns-3">
-                            <?php foreach ($amenityGroups as [$groupTitle, $groupKeys]): ?>
-                                <div class="mb-5 break-inside-avoid last:mb-0">
-                                    <h3 class="mb-2 text-sm font-semibold text-neutral-900"><?php echo esc_html($groupTitle); ?></h3>
-                                    <ul class="space-y-1.5">
-                                        <?php foreach ($groupKeys as $amenityKey): ?>
-                                            <li class="flex items-center gap-2 text-sm text-neutral-700">
-                                                <?php echo \Contabai\Heroicon::outline('check-circle', 'w-5 h-5 shrink-0 text-green-600'); ?>
-                                                <span><?php echo esc_html($amenityLabels[$amenityKey] ?? ucfirst(str_replace('_', ' ', (string) $amenityKey))); ?></span>
-                                            </li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </section>
-            <?php endif; ?>
-            <?php
 
-            $reviewsListingId = (int) ($listing['id'] ?? 0);
-            $reviewsPerPage   = 5;
-            $reviewsEndpoint  = rest_url('contabai/v1/sanctum/listing/reviews/' . $reviewsListingId);
-            ?>
-            <section id="reviews" class="scroll-mt-28 rounded-2xl border border-neutral-200 bg-white">
-                <h2 class="px-5 py-4 text-base font-semibold text-neutral-900"><?php echo esc_html__('Reviews', 'contabai'); ?></h2>
-                <div class="border-t border-neutral-200 px-5 py-5">
-                    <?php if ($reviewCount === 0): ?>
-                        <p class="text-sm text-neutral-500"><?php echo esc_html__('No reviews yet.', 'contabai'); ?></p>
-                    <?php else: ?>
-                        <?php ?>
-                        <div x-data="contabaiReviews()">
-                            <?php if ($reviewRecent): ?>
-                            <ul x-show="! reviews.length" class="flex flex-col gap-5 !m-0 !list-none !p-0">
-                                <?php foreach ($reviewRecent as $review): ?>
-                                    <li>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="font-semibold text-neutral-900"><?php echo esc_html((string) ($review['reviewer']['nickname'] ?? '')); ?></span>
-                                            <span class="inline-flex items-center gap-0.5" role="img">
-                                                <?php for ($star = 1; $star <= 5; $star++): ?>
-                                                    <span class="<?php echo $star <= (int) ($review['rating'] ?? 0) ? 'text-amber-400' : 'text-neutral-300'; ?>"><?php echo \Contabai\Heroicon::solid('star', 'w-4 h-4'); ?></span>
-                                                <?php endfor; ?>
-                                            </span>
-                                        </div>
-                                        <div class="text-xs text-neutral-400" x-text="fmtDate('<?php echo esc_attr((string) $review['created_at']); ?>')"><?php echo esc_html(wp_date(get_option('date_format'), strtotime((string) $review['created_at']))); ?></div>
-                                        <?php if (! empty($review['body'])): ?>
-                                            <p class="mt-1 text-sm text-neutral-700"><?php echo esc_html((string) $review['body']); ?></p>
-                                        <?php endif; ?>
-                                        <?php if (! empty($review['reply'])): ?>
-                                            <div class="mt-3 ml-4 rounded-xl border-l-2 border-neutral-200 bg-neutral-50 px-4 py-3">
-                                                <div class="font-semibold text-neutral-900"><?php echo esc_html__('Reply from the host', 'contabai'); ?></div>
-                                                <div class="text-xs text-neutral-400" x-text="fmtDate('<?php echo esc_attr((string) $review['replied_at']); ?>')"><?php echo esc_html(wp_date(get_option('date_format'), strtotime((string) $review['replied_at']))); ?></div>
-                                                <p class="mt-1 text-sm text-neutral-700 whitespace-pre-line"><?php echo esc_html((string) $review['reply']); ?></p>
-                                            </div>
-                                        <?php endif; ?>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
-                            <?php else: ?>
-                            <div x-show="loading && reviews.length === 0" class="py-6 text-center text-sm text-neutral-400"><?php echo esc_html__('Loading…', 'contabai'); ?></div>
-                            <?php endif; ?>
-                            <ul x-show="reviews.length > 0" class="flex flex-col gap-5 !m-0 !list-none !p-0">
-                                <template x-for="r in reviews" x-bind:key="r.id">
-                                    <li>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="font-semibold text-neutral-900" x-text="r.reviewer.nickname"></span>
-                                            <span class="inline-flex items-center gap-0.5" role="img">
-                                                <template x-for="s in 5" x-bind:key="s">
-                                                    <span x-bind:class="s <= r.rating ? 'text-amber-400' : 'text-neutral-300'"><?php echo \Contabai\Heroicon::solid('star', 'w-4 h-4'); ?></span>
-                                                </template>
-                                            </span>
-                                        </div>
-                                        <div class="text-xs text-neutral-400" x-text="fmtDate(r.created_at)"></div>
-                                        <p class="mt-1 text-sm text-neutral-700" x-show="r.body" x-text="r.body"></p>
-                                        <div class="mt-3 ml-4 rounded-xl border-l-2 border-neutral-200 bg-neutral-50 px-4 py-3" x-show="r.reply">
-                                            <div class="font-semibold text-neutral-900"><?php echo esc_html__('Reply from the host', 'contabai'); ?></div>
-                                            <div class="text-xs text-neutral-400" x-text="fmtDate(r.replied_at)"></div>
-                                            <p class="mt-1 text-sm text-neutral-700 whitespace-pre-line" x-text="r.reply"></p>
-                                        </div>
-                                    </li>
-                                </template>
-                            </ul>
-                            <?php $pg_neutral = true; include \Contabai\View::path('components.pagination'); ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </section>
-            <?php
-            if ($houseRules !== '') {
-                $acc_key   = 'house_rules';
-                $acc_title = __('House rules', 'contabai');
-                $acc_body  = '<div class="prose prose-sm max-w-none text-neutral-700">' . wp_kses_post($houseRules) . '</div>';
-                include \Contabai\View::path('components.accordion-section');
-            }
-            if ($cancellationPolicy !== '') {
-                $acc_key   = 'cancellation_policy';
-                $acc_title = __('Cancellation policy', 'contabai');
-                $acc_body  = '<div class="prose prose-sm max-w-none text-neutral-700">' . wp_kses_post($cancellationPolicy) . '</div>';
-                include \Contabai\View::path('components.accordion-section');
-            }
-            if (! empty($listing['video_url'])) {
-                $acc_key   = 'video';
-                $acc_title = __('Video', 'contabai');
-                ob_start(); ?>
-                <div class="aspect-video overflow-hidden rounded-xl bg-black">
-                    <iframe data-src="<?php echo esc_url($listing['video_url']); ?>" x-bind:src="open === 'video' ? $el.dataset.src : null" class="h-full w-full" frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                </div>
-                <?php
-                $acc_body = ob_get_clean();
-                include \Contabai\View::path('components.accordion-section');
-            }
-            ?>
+    $readMore = function (string $html, string $clampHeight, string $proseClass) {
+        ob_start();
+        ?>
+        <div x-data="{ open: false, short: false }" x-init="short = $refs.text.scrollHeight <= $refs.text.clientHeight + 1">
+            <div x-ref="text" class="contabai-clamp <?php echo esc_attr($proseClass); ?> max-w-none text-neutral-700" style="--contabai-clamp: <?php echo esc_attr($clampHeight); ?>" x-bind:class="{ 'is-open': open, 'is-short': short }"><?php echo wp_kses_post($html); ?></div>
+            <button type="button" x-show="! short" x-on:click="open = ! open" class="mt-3 text-sm font-semibold text-neutral-900 underline underline-offset-4"
+                    x-text="open ? '<?php echo esc_js(__('Read less', 'contabai')); ?>' : '<?php echo esc_js(__('Read more', 'contabai')); ?>'"><?php echo esc_html__('Read more', 'contabai'); ?></button>
         </div>
+        <?php
+        return (string) ob_get_clean();
+    };
+    ?>
+    <?php if ($description !== ''): ?>
+        <section class="border-t border-neutral-200 py-8">
+            <h2 class="mb-4 text-xl font-semibold text-neutral-900"><?php echo esc_html__('Description', 'contabai'); ?></h2>
+            <?php echo $readMore($description, '14rem', 'prose'); ?>
+        </section>
+    <?php endif; ?>
+    <?php if (! empty($listing['amenities'])): ?>
+        <?php
+        $amenityGroups = [];
+        foreach (($labels['amenities_catalogue'] ?? []) as $groupKey => $items) {
+            $inGroup = is_array($items) ? array_values(array_intersect(array_keys($items), $listing['amenities'])) : [];
+            if ($inGroup !== []) {
+                $amenityGroups[] = [(string) ($labels['amenity_categories'][$groupKey] ?? ucfirst(str_replace('_', ' ', (string) $groupKey))), $inGroup];
+            }
+        }
+        $amenityOther = array_values(array_diff($listing['amenities'], array_keys($amenityLabels)));
+        if ($amenityOther !== []) {
+            $amenityGroups[] = [__('Other', 'contabai'), $amenityOther];
+        }
+        $amenityLimit = 12;
+        $amenityTotal = array_sum(array_map(function ($group) {
+            return count($group[1]);
+        }, $amenityGroups));
+        $amenitySeen = 0;
+        ?>
+        <section class="border-t border-neutral-200 py-8" x-data="{ all: false }">
+            <h2 class="mb-5 text-xl font-semibold text-neutral-900"><?php echo esc_html__('Amenities', 'contabai'); ?></h2>
+            <div class="gap-8 sm:columns-2 xl:columns-3">
+                <?php foreach ($amenityGroups as [$groupTitle, $groupKeys]): ?>
+                    <div class="mb-5 break-inside-avoid last:mb-0"<?php echo $amenitySeen >= $amenityLimit ? ' x-show="all" x-cloak' : ''; ?>>
+                        <h3 class="mb-2 text-sm font-semibold text-neutral-900"><?php echo esc_html($groupTitle); ?></h3>
+                        <ul class="space-y-1.5">
+                            <?php foreach ($groupKeys as $amenityKey): ?>
+                                <li class="flex items-center gap-2 text-sm text-neutral-700"<?php echo $amenitySeen >= $amenityLimit ? ' x-show="all" x-cloak' : ''; ?>>
+                                    <?php echo \Contabai\Heroicon::outline('check-circle', 'w-5 h-5 shrink-0 text-green-600'); ?>
+                                    <span><?php echo esc_html($amenityLabels[$amenityKey] ?? ucfirst(str_replace('_', ' ', (string) $amenityKey))); ?></span>
+                                </li>
+                                <?php $amenitySeen++; ?>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <?php if ($amenityTotal > $amenityLimit): ?>
+                <button type="button" x-show="! all" x-on:click="all = true" class="contabai-accent-bg mt-6 inline-flex items-center rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"><?php echo esc_html(sprintf(__('Show all %d amenities', 'contabai'), $amenityTotal)); ?></button>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
 
     <?php
     $availability     = $listing['availability'] ?? [];
@@ -475,9 +308,9 @@ ob_start();
     $costDetails    = $costList !== '' || $depositRow !== '' || $notIncludedRows !== '';
     $notIncludedBox = $notIncludedRows === '' ? '' : '<div class="mt-4 rounded-xl bg-neutral-100 p-3 text-[13px] leading-normal text-neutral-700"><p class="m-0 flex items-center gap-1.5 font-semibold text-neutral-900">' . \Contabai\Heroicon::outline('information-circle', 'w-4 h-4 shrink-0') . esc_html__('Not included yet', 'contabai') . '</p><p class="m-0 mt-0.5 text-xs text-neutral-500">' . esc_html__('Calculated when you book.', 'contabai') . '</p><div class="mt-2.5 flex flex-col gap-2.5 border-t border-neutral-200 pt-2.5">' . $notIncludedRows . '</div></div>';
     ?>
-    <section class="mt-3 rounded-2xl border border-neutral-200 bg-white">
-        <h2 class="px-5 py-4 text-base font-semibold text-neutral-900"><?php echo esc_html__('Availability', 'contabai'); ?></h2>
-        <div class="contabai-availability border-t border-neutral-200 px-5 py-5">
+    <section class="border-t border-neutral-200 py-8">
+        <h2 class="mb-5 text-xl font-semibold text-neutral-900"><?php echo esc_html__('Availability', 'contabai'); ?></h2>
+        <div class="contabai-availability">
             <div x-ref="cal"></div>
             <template x-ref="clearTpl">
                 <button type="button" class="contabai-clear-date" aria-label="<?php esc_attr_e('Clear dates', 'contabai'); ?>"><span class="contabai-clear-date-x"><?php echo \Contabai\Heroicon::outline('x-mark', 'w-3 h-3'); ?></span><?php echo esc_html__('Clear', 'contabai'); ?></button>
@@ -531,11 +364,273 @@ ob_start();
         </div>
     </section>
 
+    <?php
+
+    $reviewsListingId = (int) ($listing['id'] ?? 0);
+    $reviewsPerPage   = 5;
+    $reviewsEndpoint  = rest_url('contabai/v1/sanctum/listing/reviews/' . $reviewsListingId);
+    $reviewsFolded    = $reviewRecent && $reviewCount > 2;
+    ?>
+    <section id="reviews" class="scroll-mt-28 border-t border-neutral-200 py-8">
+        <h2 class="mb-6 flex items-center gap-2 text-xl font-semibold text-neutral-900">
+            <?php if ($reviewCount > 0): ?>
+                <?php echo \Contabai\Heroicon::solid('star', 'w-5 h-5 shrink-0 text-amber-400'); ?>
+                <span><?php echo esc_html(number_format((float) $reviewAverage, 1)); ?> · <?php echo esc_html(sprintf(_n('%d review', '%d reviews', $reviewCount, 'contabai'), $reviewCount)); ?></span>
+            <?php else: ?>
+                <?php echo esc_html__('Reviews', 'contabai'); ?>
+            <?php endif; ?>
+        </h2>
+        <?php if ($reviewCount === 0): ?>
+            <p class="text-sm text-neutral-500"><?php echo esc_html__('No reviews yet.', 'contabai'); ?></p>
+        <?php else: ?>
+            <div x-data="contabaiReviews()">
+                <?php if ($reviewRecent): ?>
+                <ul x-show="! reviews.length" class="grid gap-8 md:grid-cols-2 !m-0 !list-none !p-0">
+                    <?php foreach ($reviewRecent as $reviewIndex => $review):
+                        $reviewer       = $review['reviewer'] ?? [];
+                        $reviewerName   = (string) ($reviewer['nickname'] ?? '');
+                        $reviewerAvatar = is_array($reviewer['avatar'] ?? null) ? (string) ($reviewer['avatar']['256x256'] ?? $reviewer['avatar']['original'] ?? '') : '';
+                    ?>
+                        <li<?php echo $reviewIndex >= 2 ? ' x-show="expanded" x-cloak' : ''; ?>>
+                            <div class="flex items-center gap-3">
+                                <?php if ($reviewerAvatar !== ''): ?>
+                                    <img src="<?php echo esc_url($reviewerAvatar); ?>" alt="" loading="lazy" class="h-10 w-10 shrink-0 rounded-full object-cover">
+                                <?php else: ?>
+                                    <span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-neutral-700"><?php echo esc_html(mb_strtoupper(mb_substr($reviewerName, 0, 1))); ?></span>
+                                <?php endif; ?>
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-neutral-900"><?php echo esc_html($reviewerName); ?></div>
+                                    <div class="text-xs text-neutral-400" x-text="fmtDate('<?php echo esc_attr((string) $review['created_at']); ?>')"><?php echo esc_html(wp_date(get_option('date_format'), strtotime((string) $review['created_at']))); ?></div>
+                                </div>
+                            </div>
+                            <span class="mt-2 inline-flex items-center gap-0.5" role="img">
+                                <?php for ($star = 1; $star <= 5; $star++): ?>
+                                    <span class="<?php echo $star <= (int) ($review['rating'] ?? 0) ? 'text-amber-400' : 'text-neutral-300'; ?>"><?php echo \Contabai\Heroicon::solid('star', 'w-4 h-4'); ?></span>
+                                <?php endfor; ?>
+                            </span>
+                            <?php if (! empty($review['body'])): ?>
+                                <p class="mt-1 text-sm text-neutral-700"><?php echo esc_html((string) $review['body']); ?></p>
+                            <?php endif; ?>
+                            <?php if (! empty($review['reply'])): ?>
+                                <div class="mt-3 ml-4 rounded-xl border-l-2 border-neutral-200 bg-neutral-50 px-4 py-3">
+                                    <div class="font-semibold text-neutral-900"><?php echo esc_html__('Reply from the host', 'contabai'); ?></div>
+                                    <div class="text-xs text-neutral-400" x-text="fmtDate('<?php echo esc_attr((string) $review['replied_at']); ?>')"><?php echo esc_html(wp_date(get_option('date_format'), strtotime((string) $review['replied_at']))); ?></div>
+                                    <p class="mt-1 text-sm text-neutral-700 whitespace-pre-line"><?php echo esc_html((string) $review['reply']); ?></p>
+                                </div>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+                <?php else: ?>
+                <div x-show="loading && reviews.length === 0" class="py-6 text-center text-sm text-neutral-400"><?php echo esc_html__('Loading…', 'contabai'); ?></div>
+                <?php endif; ?>
+                <ul x-show="reviews.length > 0" class="grid gap-8 md:grid-cols-2 !m-0 !list-none !p-0">
+                    <template x-for="r in reviews" x-bind:key="r.id">
+                        <li>
+                            <div class="flex items-center gap-3">
+                                <template x-if="avatarUrl(r)">
+                                    <img x-bind:src="avatarUrl(r)" alt="" loading="lazy" class="h-10 w-10 shrink-0 rounded-full object-cover">
+                                </template>
+                                <template x-if="! avatarUrl(r)">
+                                    <span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-neutral-700" x-text="initial(r)"></span>
+                                </template>
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-neutral-900" x-text="r.reviewer.nickname"></div>
+                                    <div class="text-xs text-neutral-400" x-text="fmtDate(r.created_at)"></div>
+                                </div>
+                            </div>
+                            <span class="mt-2 inline-flex items-center gap-0.5" role="img">
+                                <template x-for="s in 5" x-bind:key="s">
+                                    <span x-bind:class="s <= r.rating ? 'text-amber-400' : 'text-neutral-300'"><?php echo \Contabai\Heroicon::solid('star', 'w-4 h-4'); ?></span>
+                                </template>
+                            </span>
+                            <p class="mt-1 text-sm text-neutral-700" x-show="r.body" x-text="r.body"></p>
+                            <div class="mt-3 ml-4 rounded-xl border-l-2 border-neutral-200 bg-neutral-50 px-4 py-3" x-show="r.reply">
+                                <div class="font-semibold text-neutral-900"><?php echo esc_html__('Reply from the host', 'contabai'); ?></div>
+                                <div class="text-xs text-neutral-400" x-text="fmtDate(r.replied_at)"></div>
+                                <p class="mt-1 text-sm text-neutral-700 whitespace-pre-line" x-text="r.reply"></p>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+                <?php if ($reviewsFolded): ?>
+                    <button type="button" x-show="! expanded" x-on:click="expanded = true" class="contabai-accent-bg mt-8 inline-flex items-center rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"><?php echo esc_html(sprintf(__('Show all %d reviews', 'contabai'), $reviewCount)); ?></button>
+                <?php endif; ?>
+                <div x-show="expanded"<?php echo $reviewsFolded ? ' x-cloak' : ''; ?>>
+                    <?php include \Contabai\View::path('components.pagination'); ?>
+                </div>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <section class="border-t border-neutral-200 py-8">
+        <h2 class="mb-5 text-xl font-semibold text-neutral-900"><?php echo esc_html__('Good to know', 'contabai'); ?></h2>
+        <dl class="m-0 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+                <dt class="text-sm text-neutral-500"><?php echo esc_html__('Check-in / Check-out', 'contabai'); ?></dt>
+                <dd class="m-0 mt-1 font-semibold text-neutral-900"><?php echo esc_html($formatHour($listing['checkin_from_hour'] ?? 0) . ' — ' . $formatHour($listing['checkout_by_hour'] ?? 0)); ?></dd>
+            </div>
+            <?php if (! empty($listing['min_nights']) || ! empty($listing['max_nights'])): ?>
+                <div>
+                    <dt class="text-sm text-neutral-500"><?php echo esc_html__('Length of stay', 'contabai'); ?></dt>
+                    <dd class="m-0 mt-1 font-semibold text-neutral-900"><?php echo esc_html(sprintf(__('%1$s–%2$s nights', 'contabai'), (int) ($listing['min_nights'] ?? 0), (int) ($listing['max_nights'] ?? 0))); ?></dd>
+                </div>
+            <?php endif; ?>
+            <?php if ($depositCents > 0): ?>
+                <div>
+                    <dt class="text-sm text-neutral-500"><?php echo esc_html__('Deposit, settled after your stay', 'contabai'); ?></dt>
+                    <dd class="m-0 mt-1 font-semibold text-neutral-900"><?php echo esc_html($currency . ' ' . number_format($depositCents / 100, 2, '.', '')); ?></dd>
+                </div>
+            <?php endif; ?>
+            <?php foreach (($listing['utility_rates'] ?? []) as $u): ?>
+                <div>
+                    <dt class="text-sm text-neutral-500"><?php echo esc_html($labels['utilities'][$u['utility']] ?? ucfirst((string) $u['utility'])); ?></dt>
+                    <dd class="m-0 mt-1 font-semibold text-neutral-900"><?php echo esc_html($currency . ' ' . number_format(((int) $u['rate_cents']) / 100, 2, '.', '') . ' / ' . $u['unit']); ?></dd>
+                </div>
+            <?php endforeach; ?>
+        </dl>
+        <?php if (! empty($listing['utility_rates'])): ?>
+            <p class="mt-4 text-sm text-neutral-500"><?php echo esc_html__('Read at check-in and check-out and, where applicable, settled from your deposit.', 'contabai'); ?></p>
+        <?php endif; ?>
+        <?php if ($houseRules !== ''): ?>
+            <div class="mt-8">
+                <h3 class="mb-3 text-base font-semibold text-neutral-900"><?php echo esc_html__('House rules', 'contabai'); ?></h3>
+                <?php echo $readMore($houseRules, '8rem', 'prose prose-sm'); ?>
+            </div>
+        <?php endif; ?>
+        <?php if ($cancellationPolicy !== ''): ?>
+            <div class="mt-8">
+                <h3 class="mb-3 text-base font-semibold text-neutral-900"><?php echo esc_html__('Cancellation policy', 'contabai'); ?></h3>
+                <?php echo $readMore($cancellationPolicy, '8rem', 'prose prose-sm'); ?>
+            </div>
+        <?php endif; ?>
+        <?php if (! empty($listing['video_url'])): ?>
+            <div class="mt-8">
+                <h3 class="mb-3 text-base font-semibold text-neutral-900"><?php echo esc_html__('Video', 'contabai'); ?></h3>
+                <div class="aspect-video max-w-2xl overflow-hidden rounded-2xl bg-black">
+                    <iframe src="<?php echo esc_url($listing['video_url']); ?>" loading="lazy" title="<?php echo esc_attr__('Video', 'contabai'); ?>" class="h-full w-full" frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <?php if (! empty($host)): ?>
+        <section id="contabai-host" class="scroll-mt-28 border-t border-neutral-200 py-8">
+            <h2 class="mb-5 text-xl font-semibold text-neutral-900"><?php echo esc_html__('About host', 'contabai'); ?></h2>
+            <div class="flex items-center gap-4">
+                <?php if (! empty($hostAvatar)): ?>
+                    <img src="<?php echo esc_url($hostAvatar); ?>" alt="<?php echo esc_attr($hostName); ?>" loading="lazy" class="h-20 w-20 shrink-0 rounded-full object-cover ring-2 ring-neutral-100">
+                <?php endif; ?>
+                <div class="min-w-0">
+                    <div class="text-lg font-semibold text-neutral-900"><?php echo esc_html($hostName); ?></div>
+                    <?php if (! empty($host['website'])): ?>
+                        <a href="<?php echo esc_url($host['website']); ?>" target="_blank" rel="noopener"
+                           class="inline-block text-sm font-medium text-neutral-600 no-underline hover:underline">
+                            <?php echo esc_html(preg_replace('#^https?://#', '', (string) $host['website'])); ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <?php if ($hostBio !== ''): ?>
+                <div class="mt-5"><?php echo $readMore($hostBio, '8rem', 'prose prose-sm'); ?></div>
+            <?php endif; ?>
+            <?php
+
+            $hostId      = (int) ($host['host_id'] ?? 0);
+            $msgLoggedIn = ! empty($_COOKIE['contabai_sanctum_session_token']);
+            $msgLoginUrl = home_url('/' . CONTABAI_LOGIN_PAGE_SLUG);
+            $msgChatUrl  = home_url('/' . CONTABAI_CHAT_PAGE_SLUG);
+            $msgEndpoint = rest_url('contabai/v1/sanctum/guest/message/');
+            ?>
+            <?php if ($hostId): ?>
+                <div class="mt-4 border-t border-neutral-200 pt-4">
+                    <div class="mb-2 text-sm font-semibold text-neutral-900"><?php echo esc_html__('Chat with the host', 'contabai'); ?></div>
+                    <?php if (! $msgLoggedIn): ?>
+                        <a href="<?php echo esc_url($msgLoginUrl); ?>" class="contabai-accent-bg inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white no-underline transition hover:opacity-90">
+                            <?php echo \Contabai\Heroicon::outline('arrow-right-on-rectangle', 'w-4 h-4'); ?>
+                            <?php echo esc_html__('Log in to chat', 'contabai'); ?>
+                        </a>
+                    <?php else: ?>
+                        <div x-data="contabaiHostMessage()">
+                            <div x-show="! sent">
+                                <textarea x-model="body" rows="3" maxlength="2000"
+                                          placeholder="<?php esc_attr_e('Write a message to the host…', 'contabai'); ?>"
+                                          class="w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none"></textarea>
+                                <div class="mt-2 flex items-center gap-3">
+                                    <button type="button" x-on:click="send()" x-bind:disabled="sending || ! body.trim()"
+                                            class="contabai-accent-bg inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+                                        <?php echo \Contabai\Heroicon::outline('paper-airplane', 'w-4 h-4'); ?>
+                                        <span x-text="sending ? labels.sending : labels.send"></span>
+                                    </button>
+                                </div>
+                                <p class="mt-2 text-xs text-neutral-400"><?php echo esc_html__('Mention the property so the host knows which listing you mean.', 'contabai'); ?></p>
+                            </div>
+                            <div x-show="sent" x-cloak class="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-700">
+                                <?php echo esc_html__('Message sent.', 'contabai'); ?>
+                                <a href="<?php echo esc_url($msgChatUrl); ?>" class="font-medium text-neutral-900 underline"><?php echo esc_html__('Go to your chats', 'contabai'); ?></a>
+                            </div>
+                        </div>
+                        <script>
+                        document.addEventListener('alpine:init', function () {
+                            Alpine.data('contabaiHostMessage', function () {
+                                return {
+                                    hostId: <?php echo $hostId; ?>,
+                                    endpoint: '<?php echo esc_js($msgEndpoint); ?>',
+                                    labels: {
+                                        send: '<?php echo esc_js(__('Send message', 'contabai')); ?>',
+                                        sending: '<?php echo esc_js(__('Sending…', 'contabai')); ?>',
+                                        sent: '<?php echo esc_js(__('Message sent.', 'contabai')); ?>',
+                                        error: '<?php echo esc_js(__('Could not send your message.', 'contabai')); ?>',
+                                        hostUnavailable: '<?php echo esc_js(__('This host is not available for chat right now.', 'contabai')); ?>'
+                                    },
+                                    body: '',
+                                    sending: false,
+                                    sent: false,
+                                    send: function () {
+                                        const self = this;
+                                        const text = (self.body || '').trim();
+                                        if (! text || self.sending) return;
+                                        self.sending = true;
+                                        fetch(self.endpoint + self.hostId, {
+                                            method: 'POST',
+                                            credentials: 'same-origin',
+                                            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ body: text })
+                                        })
+                                            .then(function (r) { return r.json().then(function (res) { return { ok: r.ok, status: r.status, res: res }; }); })
+                                            .then(function (out) {
+                                                self.sending = false;
+                                                if (! out.ok) {
+                                                    if (out.status === 422) {
+                                                        contabaiToast((out.res && out.res.errors) ? contabaiFieldText.body : self.labels.hostUnavailable, 'danger');
+                                                    } else {
+                                                        contabaiToast(contabaiStatusText(out.status, self.labels.error), 'danger');
+                                                    }
+                                                    return;
+                                                }
+                                                self.sent = true;
+                                                contabaiToast(self.labels.sent, 'success');
+                                            })
+                                            .catch(function () { self.sending = false; contabaiToast(self.labels.error, 'danger'); });
+                                    }
+                                };
+                            });
+                        });
+                        </script>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+
+
     <script>
     document.addEventListener('alpine:init', function () {
         Alpine.data('contabaiReviews', function () {
             return {
                 loading: false,
+                expanded: <?php echo $reviewsFolded ? 'false' : 'true'; ?>,
                 reviews: [],
                 currentPage: 1,
                 lastPage: <?php echo $reviewRecent ? (int) ceil($reviewCount / $reviewsPerPage) : 1; ?>,
@@ -582,6 +677,13 @@ ob_start();
                 fmtDate: function (iso) {
                     if (! iso) { return ''; }
                     try { return new Date(iso).toLocaleDateString(this.locale, { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return ''; }
+                },
+                avatarUrl: function (r) {
+                    let avatar = r.reviewer && r.reviewer.avatar;
+                    return avatar ? (avatar['256x256'] || avatar.original || '') : '';
+                },
+                initial: function (r) {
+                    return ((r.reviewer && r.reviewer.nickname) || '').charAt(0).toUpperCase();
                 },
             };
         });
@@ -854,43 +956,6 @@ ob_start();
     });
     </script>
 
-    <div class="mt-8 grid gap-4 text-sm text-neutral-600 sm:grid-cols-2 lg:grid-cols-3">
-        <?php if (! empty($listing['min_nights']) || ! empty($listing['max_nights'])): ?>
-            <div class="rounded-2xl border border-neutral-200 bg-white p-4 lg:hidden">
-                <div class="font-medium text-neutral-900"><?php echo esc_html__('Length of stay', 'contabai'); ?></div>
-                <div class="mt-1"><?php echo esc_html(sprintf(__('%1$s–%2$s nights', 'contabai'), (int) ($listing['min_nights'] ?? 0), (int) ($listing['max_nights'] ?? 0))); ?></div>
-            </div>
-        <?php endif; ?>
-        <div class="rounded-2xl border border-neutral-200 bg-white p-4 lg:hidden">
-            <div class="font-medium text-neutral-900"><?php echo esc_html__('Check-in / Check-out', 'contabai'); ?></div>
-            <div class="mt-1"><?php echo esc_html($formatHour($listing['checkin_from_hour'] ?? 0) . ' — ' . $formatHour($listing['checkout_by_hour'] ?? 0)); ?></div>
-        </div>
-        <?php if (! empty($listing['utility_rates'])): ?>
-            <?php $utilityIcons = ['electricity' => 'bolt', 'water' => 'beaker', 'gas' => 'fire']; ?>
-            <section class="overflow-hidden rounded-2xl border border-neutral-200 bg-white sm:col-span-2 lg:col-span-3">
-                <h2 class="border-b border-neutral-200 px-5 py-4 text-base font-semibold text-neutral-900"><?php echo esc_html__('Metered utilities', 'contabai'); ?></h2>
-                <ul class="px-5 py-1">
-                    <?php foreach ($listing['utility_rates'] as $u): ?>
-                        <li class="flex items-center justify-between gap-4 border-b border-neutral-100 py-3.5 last:border-b-0">
-                            <span class="flex items-center gap-3 text-[15px] text-neutral-800">
-                                <?php if (isset($utilityIcons[$u['utility']])): ?><span class="text-[color:var(--theme-color,#ff5400)]"><?php echo \Contabai\Heroicon::outline($utilityIcons[$u['utility']], 'w-5 h-5'); ?></span><?php endif; ?>
-                                <?php echo esc_html($labels['utilities'][$u['utility']] ?? ucfirst((string) $u['utility'])); ?>
-                            </span>
-                            <span class="flex items-baseline gap-1 whitespace-nowrap">
-                                <span class="text-[15px] font-semibold text-neutral-900 tabular-nums"><?php echo esc_html($currency . ' ' . number_format(((int) $u['rate_cents']) / 100, 2, '.', '')); ?></span>
-                                <span class="text-neutral-500"><?php echo esc_html('/ ' . $u['unit']); ?></span>
-                            </span>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-                <p class="flex items-start gap-2 border-t border-neutral-200 bg-neutral-50 px-5 py-3.5 text-[13px] text-neutral-500">
-                    <span class="mt-0.5 shrink-0 text-neutral-400"><?php echo \Contabai\Heroicon::outline('receipt-refund', 'w-4 h-4'); ?></span>
-                    <?php echo esc_html__('Read at check-in and check-out and, where applicable, settled from your deposit.', 'contabai'); ?>
-                </p>
-            </section>
-        <?php endif; ?>
-    </div>
-
     </div>
     <aside class="hidden lg:sticky lg:top-24 lg:block">
         <div class="rounded-2xl border border-neutral-200 bg-white p-6">
@@ -913,14 +978,25 @@ ob_start();
             <template x-if="! isLoggedIn">
                 <p class="mt-3 flex items-start gap-1 text-xs text-neutral-500"><?php echo \Contabai\Heroicon::outline('lock-closed', 'w-4 h-4 shrink-0'); ?> <?php echo esc_html__('Booking requires a verified account', 'contabai'); ?></p>
             </template>
-            <dl class="m-0 mt-5 flex flex-col gap-3 border-t border-neutral-200 pt-5 text-sm">
-                <div x-show="nights" x-cloak class="flex justify-between gap-3">
-                    <dt class="text-neutral-700" x-text="nights + ' ' + (nights === 1 ? nightLabel : nightsLabel)"></dt>
-                    <dd class="m-0 font-semibold text-neutral-900" x-text="quote ? money(quote.accommodation_cents) : '…'"></dd>
-                </div>
-                <?php echo $costList . $depositRow . $totalRow; ?>
-            </dl>
-            <?php echo $notIncludedBox; ?>
+            <div class="mt-5 border-t border-neutral-200 pt-4 text-sm">
+                <dl class="m-0 flex flex-col gap-3">
+                    <div x-show="nights" x-cloak class="flex justify-between gap-3">
+                        <dt class="text-neutral-700" x-text="nights + ' ' + (nights === 1 ? nightLabel : nightsLabel)"></dt>
+                        <dd class="m-0 font-semibold text-neutral-900" x-text="quote ? money(quote.accommodation_cents) : '…'"></dd>
+                    </div>
+                </dl>
+                <?php if ($costDetails): ?>
+                    <button type="button" x-on:click="showDetails = ! showDetails" x-bind:aria-expanded="showDetails ? 'true' : 'false'" class="mt-1 flex w-full items-center justify-between gap-2 py-2.5 text-left font-medium text-neutral-700">
+                        <?php echo esc_html__('Additional costs', 'contabai'); ?>
+                        <span class="text-neutral-400 transition" x-bind:class="showDetails ? 'rotate-180' : ''"><?php echo \Contabai\Heroicon::outline('chevron-down', 'w-4 h-4'); ?></span>
+                    </button>
+                    <div x-show="showDetails" x-collapse x-cloak>
+                        <dl class="m-0 flex flex-col gap-3 pb-1 pt-2"><?php echo $costList . $depositRow; ?></dl>
+                        <?php echo $notIncludedBox; ?>
+                    </div>
+                <?php endif; ?>
+                <dl class="m-0 mt-3 flex flex-col gap-3"><?php echo $totalRow; ?></dl>
+            </div>
             <?php if ($hostName !== ''): ?>
                 <p class="mt-5 text-sm leading-relaxed text-neutral-500"><?php echo esc_html(sprintf(__('You book directly with %s. After your request you will receive the confirmation and payment details from the host.', 'contabai'), $hostName)); ?></p>
             <?php endif; ?>

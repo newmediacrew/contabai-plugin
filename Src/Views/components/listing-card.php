@@ -61,7 +61,11 @@ $chevronRight = \Contabai\Heroicon::solid('chevron-right', 'w-4 h-4');
             <span class="truncate" x-text="reviewsLabel(listing)"></span>
         </p>
 
-        <p class="mt-1 truncate text-sm text-neutral-500" x-text="detailsLabel(listing)"></p>
+        <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-neutral-500">
+            <span class="inline-flex items-center gap-1"><?php echo \Contabai\Heroicon::outline('users', 'w-4 h-4 shrink-0 text-neutral-400'); ?><span x-text="detailsLabel(listing).split(' · ')[0]"></span></span>
+            <span class="inline-flex items-center gap-1"><?php echo \Contabai\Heroicon::outline('home', 'w-4 h-4 shrink-0 text-neutral-400'); ?><span x-text="detailsLabel(listing).split(' · ')[1]"></span></span>
+            <span class="inline-flex items-center gap-1"><?php echo \Contabai\Heroicon::outline('home-modern', 'w-4 h-4 shrink-0 text-neutral-400'); ?><span x-text="detailsLabel(listing).split(' · ')[2]"></span></span>
+        </p>
 
         <div class="mt-2 flex items-baseline gap-1">
             <span class="text-sm text-neutral-500"><?php echo esc_html__('from', 'contabai'); ?></span>

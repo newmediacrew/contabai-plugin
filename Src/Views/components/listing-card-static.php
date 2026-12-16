@@ -24,16 +24,21 @@ $itemReviews = (int) ($item['reviews']['count'] ?? 0);
                 <span class="truncate"><?php echo esc_html__('No reviews yet', 'contabai'); ?></span>
             <?php endif; ?>
         </p>
-        <p class="mt-1 truncate text-sm text-neutral-500"><?php
-            $itemGuests = (int) ($item['max_guests'] ?? 0);
-            $itemBedrooms = (int) ($item['bedrooms'] ?? 0);
-            $itemBathrooms = (int) ($item['bathrooms'] ?? 0);
-            echo esc_html(implode(' · ', [
-                sprintf(_n('%d guest', '%d guests', $itemGuests, 'contabai'), $itemGuests),
-                sprintf(_n('%d bedroom', '%d bedrooms', $itemBedrooms, 'contabai'), $itemBedrooms),
-                sprintf(_n('%d bathroom', '%d bathrooms', $itemBathrooms, 'contabai'), $itemBathrooms),
-            ]));
-        ?></p>
+        <?php
+        $itemGuests = (int) ($item['max_guests'] ?? 0);
+        $itemBedrooms = (int) ($item['bedrooms'] ?? 0);
+        $itemBathrooms = (int) ($item['bathrooms'] ?? 0);
+        $itemFacts = [
+            ['users', sprintf(_n('%d guest', '%d guests', $itemGuests, 'contabai'), $itemGuests)],
+            ['home', sprintf(_n('%d bedroom', '%d bedrooms', $itemBedrooms, 'contabai'), $itemBedrooms)],
+            ['home-modern', sprintf(_n('%d bathroom', '%d bathrooms', $itemBathrooms, 'contabai'), $itemBathrooms)],
+        ];
+        ?>
+        <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-neutral-500">
+            <?php foreach ($itemFacts as [$itemFactIcon, $itemFactText]): ?>
+                <span class="inline-flex items-center gap-1"><?php echo \Contabai\Heroicon::outline($itemFactIcon, 'w-4 h-4 shrink-0 text-neutral-400'); ?><span><?php echo esc_html($itemFactText); ?></span></span>
+            <?php endforeach; ?>
+        </p>
         <div class="mt-2 flex items-baseline gap-1">
             <span class="text-sm text-neutral-500"><?php echo esc_html__('from', 'contabai'); ?></span>
             <span class="font-bold text-neutral-900"><?php echo esc_html(($item['currency'] ?? 'EUR') . ' ' . number_format(((int) ($item['from_price_cents'] ?? 0)) / 100, 2, '.', '')); ?></span>
